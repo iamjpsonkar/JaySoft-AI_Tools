@@ -2,7 +2,8 @@
 description: Plan and verify a release of this repository — diff the contract, check the blast radius, confirm nothing untested ships, and produce the release notes.
 ---
 
-Parse $ARGUMENTS for optional flags, then positional arg: [from-ref] (defaults to the last tag / `main`).
+Parse $ARGUMENTS for optional flags, then positional arg: [from-ref] (defaults
+to the last tag; if there is no tag, use the actual default branch).
 
 Supported flags:
   --to <ref>      → target ref to release (default: HEAD)
@@ -20,8 +21,13 @@ test_gaps, review) into a release-verification pipeline.
 ## Phase 1 — What changed
 
 Call: jsat__get_api_diff(base=<from-ref>, head=<to>) to learn which public contracts
-changed (OpenAPI / AsyncAPI). Then jsat__get_recent_changes(since=<from-ref>) for the
-commit list. Compute the semantic version bump from the api_diff result:
+changed (OpenAPI / AsyncAPI). The `get_recent_changes` tool's `since` parameter
+is a rolling duration (e.g. `72h`), not a git ref, and its handler returns only
+five hypotheses; do not pass `<from-ref>` to it or use it as the release commit
+list. Use `git log <from-ref>..<to> --oneline --no-merges` via Bash for the exact
+commit list. If --service was given, filter the changed files/commits by the
+service's indexed file set; the API-diff tool has no service argument.
+Compute the semantic version bump from the api_diff result:
   breaking changes → MAJOR bump
   new contract surface (additive) → MINOR
   fixes only → PATCH
@@ -40,8 +46,9 @@ Print: "💥 Phase 2/4 — <N> breaking consumers, <M> degraded"
 
 ## Phase 3 — Test gaps on the changed surface
 
-Call: jsat__get_test_gaps(path=<paths touched since from-ref>) — for the files touched
-by the release. Report the count of changed-but-untested functions. Do NOT block the
+Call: jsat__get_test_gaps(path=<one changed path>) per path (or once per relevant
+common directory); the tool accepts one path string per call. Report the count of
+changed-but-untested functions. Do NOT block the
 release on new tests you could write later; instead flag the ones that gate a
 rollback: anything that a consumer breaking change touches should at minimum have a
 contract test, or the release is not safe to ship without a coordination note.
