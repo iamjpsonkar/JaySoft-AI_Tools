@@ -205,7 +205,7 @@ jsat connect github [TOOL] [OPTIONS]
 
 | Argument / Flag | Default | Description |
 |---|---|---|
-| `TOOL` | `claude` | `claude`, `cursor`, `codex`, `opencode`, `bob`, `windsurf`, `gemini` |
+| `TOOL` | `claude` | `claude`, `cursor`, `codex`, `opencode`, `bob`, `windsurf`, `gemini`, `copilot` |
 | `--scope` / `-s` | `project` | `project` (this repo) or `global` (all projects) |
 | `--global` / `-g` | false | Shorthand for `--scope global` |
 | `--remote` | false | Use GitHub's hosted endpoint instead of the local Docker image |
@@ -214,6 +214,7 @@ jsat connect github [TOOL] [OPTIONS]
 ```bash
 jsat connect github
 jsat connect github cursor --global
+jsat connect github copilot --repo .
 jsat connect github --remote
 export GITHUB_PERSONAL_ACCESS_TOKEN=ghp_...     # `repo` scope; `read:org` for orgs
 ```
@@ -831,6 +832,35 @@ jsat connect ollama --tool opencode
 
 Ollama is the launcher and model selector, not the MCP client. These commands write
 each client's normal config rather than a separate Ollama MCP file.
+
+---
+
+### `jsat connect copilot`
+
+Wire JSAT into GitHub Copilot in VS Code. Project scope writes a repo-local MCP
+configuration, repository instructions, and `/jsat-*` prompt files. Global scope
+writes the VS Code user MCP configuration.
+
+```bash
+jsat connect copilot
+jsat connect copilot --global
+jsat connect copilot --repo /path/to/project --no-prompts
+jsat connect copilot --no-instructions
+jsat refresh --ai copilot
+jsat disconnect copilot
+```
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--scope`, `-s` | `project` | `project` or `global` |
+| `--global`, `-g` | false | Shorthand for `--scope global` |
+| `--repo`, `-r` | `.` | Repository root |
+| `--install-prompts` | true | Install `jsat.prompt.md` and `jsat-*.prompt.md` |
+| `--copilot-instructions` | true | Write `.github/copilot-instructions.md` |
+
+Project files are written to `.vscode/mcp.json`, `.github/copilot-instructions.md`,
+and `.github/prompts/`. Global MCP configuration is stored in the VS Code user
+`mcp.json` location for the current platform.
 
 ---
 

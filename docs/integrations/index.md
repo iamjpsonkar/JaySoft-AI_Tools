@@ -56,6 +56,8 @@ that matches the process you intend to run.
     Project wiring uses `.vscode/mcp.json`, `.github/copilot-instructions.md`,
     and `.github/prompts/jsat-*.prompt.md`.
 
+    [Complete GitHub Copilot guide](copilot.md)
+
 === "Ollama local"
 
     JSAT talks directly to a model served by Ollama. No coding-client harness is involved.

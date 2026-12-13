@@ -1,6 +1,6 @@
 # Tools
 
-JSAT provides focused codebase-intelligence tools through the CLI, Python SDK, and 69 MCP tools. Connected AI tools such as Claude Code, Codex, Cursor, Bob Shell, and Gemini CLI can call the same MCP surface.
+JSAT provides focused codebase-intelligence tools through the CLI, Python SDK, and 69 MCP tools. Connected AI tools such as Claude Code, Codex, GitHub Copilot, Cursor, Bob Shell, and Gemini CLI can call the same MCP surface.
 
 ## Live Progress Notifications
 

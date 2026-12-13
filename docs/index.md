@@ -8,11 +8,11 @@
 
 ## What is JSAT?
 
-JSAT gives any AI (Claude, Codex, GPT, Gemini, Bob Shell, or local Ollama) deep, structured understanding of your codebase — so you spend less time explaining context and more time shipping.
+JSAT gives any AI (Claude, Codex, GitHub Copilot, GPT, Gemini, Bob Shell, or local Ollama) deep, structured understanding of your codebase — so you spend less time explaining context and more time shipping.
 
 - **Interactive shell** — IPython-style REPL for codebase intelligence
 - **Python SDK** — `from jsat import JSAT` for programmatic access
-- **AI tool integrations** — works as an MCP server with Claude Code, Codex, Cursor, Bob Shell, Gemini CLI, and more
+- **AI tool integrations** — works as an MCP server with Claude Code, Codex, GitHub Copilot, Cursor, Bob Shell, Gemini CLI, and more
 - **Works offline** — local Ollama or LM Studio, no API keys required
 - **Lightweight by default** — `pip install jsat` is ~80 MB and starts in under 800 ms
 - **Graph-native** — SQLite (solo) or Neo4j (team) codebase graph, indexed by tree-sitter

@@ -31,7 +31,7 @@ codebase context.
 flowchart LR
     Developer([Developer])
     Automation([CI / Python automation])
-    Client[AI coding client<br/>Claude, Codex, Cursor, OpenCode, Bob, Gemini]
+    Client[AI coding client<br/>Claude, Codex, Copilot, Cursor, OpenCode, Bob, Gemini]
 
     subgraph JSAT[JSAT process]
         CLI[Typer CLI / shell]
@@ -444,7 +444,7 @@ flowchart LR
     Spawn --> MCP[jsat mcp-server --repo ...]
 ```
 
-Connection code is client-specific because Claude, Codex, Cursor, Continue, OpenCode, Gemini,
+Connection code is client-specific because Claude, Codex, Copilot, Cursor, Continue, OpenCode, Gemini,
 Bob, Windsurf, and Zed use different configuration formats. The generated entry launches the
 same local stdio MCP server. Slash-command files and MCP registration are separate surfaces: the
 presence of one does not prove the other is active.

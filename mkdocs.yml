@@ -63,6 +63,8 @@ nav:
   - OpenCode:
       - Native OpenCode: integrations/opencode.md
       - OpenCode + Ollama: integrations/ollama-opencode.md
+  - GitHub Copilot:
+      - VS Code: integrations/copilot.md
   - Bob:
       - Bob Shell: integrations/bob.md
   - Ollama:

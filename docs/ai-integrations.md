@@ -12,23 +12,23 @@ keep model ownership, local pulls, cloud sign-in, and managed lifecycle commands
 
 ## Feature Matrix
 
-| Feature | Claude Code | Codex | OpenCode | Cursor | Windsurf | Continue | Zed | Gemini CLI | Bob Shell |
-|---|---|---|---|---|---|---|---|---|---|
-| `jsat <tool>` launcher | ✅ | ✅ | via `jsat ollama --tool opencode` | ✅ | ✅ | — | ✅ | ✅ | ✅ |
-| Auto-connect on launch | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ | ✅ |
-| `jsat connect <tool>` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `--scope project/global` | ✅ | Global only | Global only | ✅ | — (global) | — (global) | — (global) | — (global) | ✅ |
-| Skills / custom commands | 47 slash cmds | `$jsat` dispatcher | `/jsat` + `/jsat-help` | .cursorrules | .windsurfrules | 10 custom cmds | .zed/JSAT.md | GEMINI.md | 47 slash cmds + BOB.md |
-| `switch <tool>` in shell | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | ✅ | ✅ |
-| `--keep-guidance` on disconnect | ✅ | ✅ | n/a | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Tool type | CLI | CLI | CLI | GUI | GUI | IDE ext | GUI | CLI | CLI |
+| Feature | Claude Code | Codex | OpenCode | GitHub Copilot | Cursor | Windsurf | Continue | Zed | Gemini CLI | Bob Shell |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `jsat <tool>` launcher | ✅ | ✅ | via `jsat ollama --tool opencode` | — | ✅ | ✅ | — | ✅ | ✅ | ✅ |
+| Auto-connect on launch | ✅ | ✅ | ✅ | VS Code project setup | ✅ | ✅ | — | ✅ | ✅ | ✅ |
+| `jsat connect <tool>` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `--scope project/global` | ✅ | Global only | Global only | ✅ | ✅ | — (global) | — (global) | — (global) | — (global) | ✅ |
+| Skills / custom commands | 47 slash cmds | `$jsat` dispatcher | `/jsat` + `/jsat-help` | `.github/prompts/jsat-*.prompt.md` | .cursorrules | .windsurfrules | 10 custom cmds | .zed/JSAT.md | GEMINI.md | 47 slash cmds + BOB.md |
+| `switch <tool>` in shell | ✅ | ✅ | — | — | ✅ | ✅ | — | ✅ | ✅ | ✅ |
+| `--keep-guidance` on disconnect | ✅ | ✅ | n/a | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Tool type | CLI | CLI | CLI | VS Code | GUI | GUI | IDE ext | GUI | CLI | CLI |
 
 ---
 
 ## Universal Behaviors (every connected tool)
 
 Two behaviors ship with every `/jsat <command>` (or `$jsat`) dispatcher, regardless of which
-AI tool is connected — Claude Code, Codex, OpenCode, Cursor, Windsurf, Continue, Zed, Gemini
+AI tool is connected — Claude Code, Codex, OpenCode, GitHub Copilot, Cursor, Windsurf, Continue, Zed, Gemini
 CLI, and Bob Shell all get the same behavior because it's built into the generated dispatcher
 text, not into any one integration.
 
@@ -65,6 +65,7 @@ jsat windsurf    # Windsurf
 jsat gemini      # Gemini CLI
 jsat zed         # Zed editor
 jsat bob         # Bob Shell
+jsat connect copilot  # GitHub Copilot MCP + prompts
 ```
 
 Each launcher auto-connects JSAT if not already wired and opens the tool with 69 MCP tools ready.
@@ -223,6 +224,32 @@ switch opencode    → launch OpenCode session
 
 **Install OpenCode:** `npm install -g opencode-ai` — or use `jsat ollama --tool opencode`
 when Ollama manages the install.
+
+---
+
+### GitHub Copilot in VS Code
+
+```bash
+jsat index .
+jsat connect copilot                       # project scope
+jsat connect copilot --global              # VS Code user scope
+jsat connect copilot --no-prompts          # MCP only
+jsat disconnect copilot                    # remove project integration
+jsat refresh --ai copilot                  # re-sync project prompt files
+```
+
+**What gets installed (project scope):**
+- `.vscode/mcp.json` — JSAT stdio MCP server
+- `.github/copilot-instructions.md` — always-on repository guidance
+- `.github/prompts/jsat.prompt.md` — JSAT workflow dispatcher
+- `.github/prompts/jsat-*.prompt.md` — one prompt for every shipped JSAT command
+
+Global scope writes the VS Code user MCP configuration and does not install
+project prompt files or repository instructions.
+
+Use `/jsat`, `/jsat-query`, `/jsat-security`, `/jsat-crack`, or another
+`/jsat-*` prompt from Copilot Chat. Copilot can also call the full JSAT MCP
+tool catalog directly.
 
 ---
 
@@ -402,6 +429,7 @@ jsat disconnect continue                 # Continue (removes commands too)
 jsat disconnect zed                      # Zed
 jsat disconnect gemini                   # Gemini
 jsat disconnect bob                      # Bob Shell
+jsat disconnect copilot                 # GitHub Copilot project/global MCP
 jsat disconnect all                      # every tool at once
 
 # Keep guidance files for integrations that generate them (.cursorrules, etc.)

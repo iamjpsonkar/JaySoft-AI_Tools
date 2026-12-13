@@ -93,6 +93,16 @@ Claude commands:
 1. Write a JSAT MCP server entry into the Claude settings file
 2. Install 47 `/jsat-*` slash command skill files in the Claude commands directory
 
+=== "GitHub Copilot — VS Code"
+
+    ```bash
+    jsat connect copilot
+    ```
+
+    Installs `.vscode/mcp.json`, `.github/copilot-instructions.md`, and
+    `.github/prompts/jsat-*.prompt.md`. Use `/jsat-*` workflows or ask Copilot
+    to call the JSAT MCP tools directly.
+
 === "OpenAI Codex CLI"
 
     ```bash

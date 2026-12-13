@@ -15,7 +15,7 @@
 
 Every AI session starts with the same problem: you spend the first ten minutes re-explaining your architecture, re-pasting function signatures, and re-describing how services talk to each other. JSAT solves this by building a persistent graph of your codebase once — functions, classes, files, services, API endpoints, database tables, Kafka topics, and every relationship between them — and making that context instantly available to any AI you use.
 
-JSAT works as a CLI, a Python SDK, and an MCP server that plugs into Claude Code, Codex, Cursor, Bob Shell, Gemini CLI, and other MCP-capable tools. If a supported local CLI is installed, JSAT can use it as the AI provider with no API key required. For hosted APIs and local servers — Anthropic API, OpenAI, Gemini, Ollama, LM Studio — one command switches the provider.
+JSAT works as a CLI, a Python SDK, and an MCP server that plugs into Claude Code, Codex, GitHub Copilot in VS Code, Cursor, Bob Shell, Gemini CLI, and other MCP-capable tools. If a supported local CLI is installed, JSAT can use it as the AI provider with no API key required. For hosted APIs and local servers — Anthropic API, OpenAI, Gemini, Ollama, LM Studio — one command switches the provider.
 
 Long-running tools stream **live progress notifications** to Claude Code — and with `dashboard=true` on any command, a real-time browser dashboard opens automatically: a live waterfall timeline, full request/response panes, per-tool aggregate stats, and session history that you can replay or diff against any earlier run.
 
@@ -360,6 +360,8 @@ Most connect commands write both an MCP config **and** a guidance file so the AI
 | Continue | `~/.continue/config.json` | `/jsat-*` custom commands | Slash commands |
 | Zed | `~/.config/zed/settings.json` | `.zed/JSAT.md` | Project context |
 | Gemini CLI | `~/.gemini/settings.json` | `GEMINI.md` | Project instructions |
+| GitHub Copilot (project) | `.vscode/mcp.json` | `.github/copilot-instructions.md` + `.github/prompts/jsat-*.prompt.md` | Repository instructions + `/jsat-*` prompts |
+| GitHub Copilot (global) | VS Code user `mcp.json` | — | MCP tools |
 
 Pass `--global` (claude/bob) or check the tool's docs for global scope on others.
 
@@ -391,6 +393,7 @@ jsat disconnect windsurf                   # Windsurf
 jsat disconnect continue                   # Continue
 jsat disconnect zed                        # Zed
 jsat disconnect gemini                     # Gemini CLI
+jsat disconnect copilot                    # GitHub Copilot in VS Code
 jsat disconnect all                        # every tool at once
 ```
 
@@ -1133,6 +1136,8 @@ The skill recommends **and** acts — nothing falls through the cracks.
 | `jsat connect continue` | Wire JSAT into Continue.dev |
 | `jsat connect zed` | Wire JSAT into Zed editor |
 | `jsat connect gemini` | Wire JSAT into Google Gemini CLI |
+| `jsat connect copilot` | Wire JSAT MCP, instructions, and prompts into GitHub Copilot in VS Code |
+| `jsat connect copilot --global` | Wire JSAT globally into the VS Code user MCP configuration |
 | `jsat connect list` | Show all active JSAT MCP connections |
 | `jsat disconnect <tool>` | Remove JSAT from a specific tool |
 | `jsat disconnect all` | Remove JSAT from every tool at once |
