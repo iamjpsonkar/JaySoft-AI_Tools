@@ -1,5 +1,5 @@
 ---
-description: Profile the hot paths that matter — find the highest-traffic, highest-complexity functions, measure them, and fix the ones users actually wait on.
+description: Rank likely hot paths using graph complexity and fan-out, form cost hypotheses, and prioritize possible fixes; this is not runtime profiling.
 ---
 
 Parse $ARGUMENTS for the focus of the profile: a service, a path, or "hot" to let the
@@ -52,8 +52,9 @@ For each winner, propose the minimal fix and its expected effect:
 Each fix must state a measurable success criterion (e.g. "one <endpoint> call no longer
 re-queries per item — halves the query count"). Apply fixes ONLY to the 🔥/🌋
 winners; ❄️ cold complexity is real future tax but not today's latency — report it,
-do not touch it. In --dry-run mode produce the fix list and stop; otherwise apply the
-fixes as separate commits and re-run Phase 1 ranking so the before/after is visible.
+do not touch it. In `--dry-run` mode produce the fix list and stop. Otherwise, make
+code changes only when the user's original request explicitly asks for implementation;
+re-run Phase 1 ranking to show the before/after. Never commit unless explicitly asked.
 
 Print final summary:
   ⚡ <endpoint or top function> was <cost hypothesis>; fix = <one line>; expected <effect>

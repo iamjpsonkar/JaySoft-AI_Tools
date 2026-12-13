@@ -2,39 +2,37 @@
 description: Show recent changes in the codebase. Supports time range and author filters.
 ---
 
-Parse $ARGUMENTS for optional flags first, then treat every remaining token as
-the positional target path. Flags may appear in any order relative to the path
-(e.g. both `--since 24h src/payment/` and `src/payment/ --since 24h` mean the
-same thing) — strip all recognized `--flag value` pairs, then join what's left
-as target; if nothing is left, target defaults to ".".
+Parse $ARGUMENTS for optional flags, then call
+`jsat__get_recent_changes(since=<duration>)`. The MCP tool has no `target` or
+`author` argument. Its `services` schema field is currently ignored by the
+handler, so path, author, and service filters can only be applied client-side
+to the entries returned; do not present that as a server-side or exhaustive
+filter.
 
 Supported flags:
-  --since <time>    → limit to changes since (24h, 7d, 30d)
-  --author <name>   → filter by commit author name (substring match)
-  --service <name>  → scope to one service's files (takes precedence over a
-                       positional path if both are given — service resolves to
-                       that service's own file set, which may differ from a
-                       literal path of the same name)
-  (no flag)         → recent changes for target=<rest or ".">
+  --since <duration> → pass the rolling time window (e.g. 24h, 7d, 30d)
+  --author <name>    → filter the returned entries by author client-side only
+  --service <name>   → filter the returned entries by service client-side only
+  <path>             → filter the returned entries by path client-side only
+  (no flag)          → tool default is since="72h"; the handler returns up to
+                       five incident hypotheses, not a complete commit listing
 
 Examples:
   /jsat-recent
-    → jsat__get_recent_changes(target=".")   — see SCOPE WARNING below
+    → jsat__get_recent_changes(since="72h")
 
   /jsat-recent --since 24h src/payment/
-    → recent changes in src/payment/ in the last 24 hours
+    → jsat__get_recent_changes(since="24h"), then filter returned entries by path
 
   /jsat-recent --author jay
     → commits by any author whose name contains "jay"
 
-SCOPE WARNING: calling with no --since on target="." queries the entire repo's
-full history with no time bound — on a large or long-lived repo this can return
-an enormous result and blow the response budget. If the user didn't ask for
-"everything" or "full history" explicitly, default the query to `--since 7d`
-rather than passing no time bound at all, and say you applied that default
-("no time range given — showing last 7 days; ask for --since <range> or
-'full history' to see more"). Combine --service or a narrow path with --since
-30d+ rather than leaving both scope dimensions unbounded at once.
+SCOPE AND COMPLETENESS WARNING: this MCP handler asks incident analysis for
+"recent changes" and returns only its first five hypotheses. It is not a full
+git-history listing, and client-side filters cannot recover entries the tool
+did not return. The default rolling window is 72h. State the actual window and
+the five-hypothesis limit; for an exact or exhaustive path/author/ref query, use
+the repository's git history directly instead of claiming this result is complete.
 
 Show: short hash, author, timestamp, files changed, summary.
 Highlight: large commits (>10 files), changes touching auth/payment/migrations.

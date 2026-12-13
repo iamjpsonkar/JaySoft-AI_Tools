@@ -20,16 +20,16 @@ When --continue is given:
 
 If no sprint-*.md file has status: in_progress (all completed, or none exist):
 stop and say so explicitly — do not silently start a brand-new sprint under
---continue, since that would run without the task the user originally gave
+`--continue`, since that would run without the task the user originally gave
 and confuse "resuming" with "starting fresh".
 
 ## --stage <N> Flag
 
---stage <N> skips stages 1..N-1 entirely, but stages 2-7 all reference outputs
+The `--stage <N>` flag skips stages 1..N-1 entirely, but stages 2-7 all reference outputs
 from earlier stages (<task>'s clarified intent, the "what exists" summary, the
 file/function actually being changed, etc.) — jumping in cold has nothing to
 substitute those with. Before running the requested stage:
-  1. Require an existing session file for this sprint (via --continue-style
+  1. Require an existing session file for this sprint (via `--continue`-style
      lookup, or an explicit session path argument) — --stage without a session
      to pull prior-stage context from is not a valid combination; refuse and
      say so rather than guessing placeholder values for <task>/<relevant path>.
@@ -100,7 +100,7 @@ Update session file: mark Stage 1 [x] with 1-sentence outcome, and append it to
 ## Findings as "Stage 1 (Think): <outcome>".
 
 ### Stage 2 — Plan (~20s)
-Call: jsat__ithinking_audit_assumptions(task=<task>)
+Call: jsat__ithinking_audit_assumptions(subtask=<task>)
 Call: jsat__query(question="what already handles: <task>")
 Summarize: what exists, what's new, top assumption. Label: "📋 Stage 2/7 — Plan"
 Update session file: mark Stage 2 [x], append "Stage 2 (Plan): <summary>" to
@@ -134,7 +134,9 @@ Label: "🚢 Stage 6/7 — Ship"
 Update session file: mark Stage 6 [x], append breaking-impact count to ## Findings.
 
 ### Stage 7 — Reflect (~5s)
-Call: jsat__ithinking_reflect(subtask="<task> — sprint completed")
+Call: jsat__ithinking_reflect(
+  task=<original task>,
+  result="<what was actually completed in the sprint>")
 Prompt: "Log key decision? Run: /jsat decide log <decision>"
 Label: "🔮 Stage 7/7 — Reflect"
 Update session file: mark Stage 7 [x], append outcome to ## Findings.

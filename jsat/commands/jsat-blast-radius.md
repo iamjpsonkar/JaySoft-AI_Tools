@@ -11,7 +11,7 @@ Supported flags:
   --severity <lvl> → filter the RESULT to breaking|degraded|warning|safe only (client-side —
                       see note below; combine freely with any of the flags above)
   --depth <N>      → override BFS depth (maps to max_depth; default 3 for the bare
-                      target form, 5 for --file/--diff/--symbol — raise for a more
+                      target form and --symbol, 5 for --file/--diff — raise for a more
                       exhaustive trace, lower on a large repo to avoid a slow call)
   (no flag)        → call jsat__blast_radius with target=<rest>
 
@@ -33,7 +33,9 @@ input shapes (a path, a diff blob, a symbol name) and cannot be combined into on
 call. If more than one is present in $ARGUMENTS, do not silently pick one: stop and
 ask the user which single target form they mean. --severity and --depth are
 modifiers and may be combined with exactly one selector flag (or with the bare
-no-flag form).
+no-flag form). `jsat__blast_radius_symbol` does not accept `max_depth`; when
+`--depth` is supplied with `--symbol`, use `jsat__blast_radius(target=<symbol>,
+max_depth=<N>)` instead.
 
 NOT-FOUND / EMPTY-GRAPH HANDLING: if the target/path/symbol does not resolve in the
 graph (empty result, or an explicit not-found error from the tool), do not report

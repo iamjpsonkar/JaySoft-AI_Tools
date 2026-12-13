@@ -44,6 +44,9 @@ for this dependency, OR scan the whole manifest if --scope. For each CVE report:
   - whether the importing code actually reaches the vulnerable code path (the
     import site's use of the library's affected function — flag when it does not, and
     mark the CVE "not reachable" rather than pretending it does not exist)
+  - `unscored_count`/`unscored_cves` separately; OSV advisories without a score
+    are not included in the tool's thresholded `count`, so an empty scored list
+    does not establish that no advisories were returned
 Print: "🔴 Phase 3/4 — <N> CVEs at/above CVSS <min>; <K> reachable, <J> not reachable"
 
 ## Phase 4 — The decision

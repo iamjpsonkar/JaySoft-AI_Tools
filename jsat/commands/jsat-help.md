@@ -94,8 +94,8 @@ Flags:
   --file           → call jsat__blast_radius_file with path=<rest>
   --diff           → call jsat__blast_radius_diff with diff=<rest>
   --symbol         → call jsat__blast_radius_symbol with symbol=<rest>
-  --severity <lvl> → filter the RESULT to breaking|degraded|warning|safe only (client-side —
-  --depth <N>      → override BFS depth (maps to max_depth; default 3 for the bare
+  --severity <lvl> → filter the RESULT to breaking|degraded|warning|safe only (client-side — see note below; combine freely with any of the flags above)
+  --depth <N>      → override BFS depth (maps to max_depth; default 3 for the bare target form and --symbol, 5 for --file/--diff — raise for a more exhaustive trace, lower on a large repo to avoid a slow call)
 
 Examples:
   /jsat-blast-radius src/payment/service.py
@@ -170,10 +170,8 @@ Show behavioral test coverage estimate. Supports generating tests for gaps.
 
 Flags:
   --generate       → after showing gaps, call jsat__generate_unit_test for top uncovered paths
-  --service <name> → scope to one service (the ONLY native scoping this tool supports —
-  --limit N        → show only top N uncovered paths (default: all for display; see
-  --generate; do not rank by whatever order the tool happens to return): rank by, in
-  --generate DEFAULT CAP: if --generate is given WITHOUT --limit, do not generate a
+  --service <name> → scope to one service (the ONLY native scoping this tool supports — also avoids timeout on large codebases)
+  --limit N        → show only top N uncovered paths (default: all for display; see the --generate cap below, which is independent of display --limit)
 
 Examples:
   /jsat-coverage --service PaymentService
@@ -189,8 +187,6 @@ Flags:
   --phases N   → run in N phases (2-6, default: 6)
   --single     → run all agents at once (original one-shot behavior, may timeout)
   --continue   → resume the most recent in_progress crack session
-  --continue will retry it once the backend is fixed, and STOP the war room rather
-  --phases value; a phase-number reference that happened to be correct in 6-phase
 
 Examples:
 (see /jsat <command> for usage)
@@ -203,7 +199,7 @@ Find functions and classes with no callers in the codebase — a graph inversion
 
 Flags:
   --service <name>   → scope to one service (avoids timeout on large codebases)
-  --include-private  → also flag private/internal (_prefixed) functions (default: only
+  --include-private  → also flag private/internal (_prefixed) functions (default: only public API surface is flagged, since private dead code is lower risk and often intentional scaffolding)
 
 Examples:
   /jsat-dead-code
@@ -289,7 +285,7 @@ Investigate an issue with real GCP Cloud Logging evidence — injection-safe rea
 
 Flags:
   --project <id>     → GCP project to query (otherwise resolved in Step 1)
-  --window <N>d|<N>h → how far back to look (default 7d with a rough time hint, 30d
+  --window <N>d|<N>h → how far back to look (default 7d with a rough time hint, 30d with only an ID and no timeframe)
   --service <name>   → the indexed service this investigation is about
 
 Examples:
@@ -320,7 +316,7 @@ Investigate a production incident. Supports subcommands in $ARGUMENTS.
 
 Flags:
   --since <time>      → limit commit search to window (24h, 7d)
-  --service <name>    → scope graph correlation to one service
+  --service <name>    → include the service name in the incident description as context; the MCP schema has no service filter, so do not claim this restricts the server-side search
 
 Examples:
   /jsat-incident 500 errors spiking on checkout since 14:00
@@ -334,12 +330,10 @@ Build or refresh the JSAT codebase graph index. Supports flags in $ARGUMENTS.
 
 Flags:
   --force          → pass force=true  (full re-index, ignores incremental cache)
-  --languages X,Y  → pass languages=["X","Y"]  (limit to specific languages)
 
 Examples:
   /jsat-index .                    → jsat__index_repo(path=".")
   /jsat-index src/ --force         → jsat__index_repo(path="src/", force=true)
-  /jsat-index . --languages python,go  → jsat__index_repo(path=".", languages=["python","go"])
 ```
 
 ### internet
@@ -348,11 +342,10 @@ Query the live internet for up-to-date facts (docs, versions, CVEs, best practic
 /jsat internet [flags] <args>
 
 Flags:
-  --fetch <url>        → skip search, WebFetch this exact URL directly (use when
-  --site <domain>      → restrict search to one domain (passed as
-  --context             → also call jsat__query(question=<question>) to ground the
-  --context forces it on even without that wording.
-  --no-context          → skip codebase grounding even if the heuristic above
+  --fetch <url>        → skip search, WebFetch this exact URL directly (use when the user already named the page — e.g. a doc link, an issue, a changelog). Only use a URL the USER supplied in $ARGUMENTS or one that appeared in this command's own WebSearch results earlier in this session — never invent a plausible-looking URL, per this system's global rule against guessing URLs.
+  --site <domain>      → restrict search to one domain (passed as allowed_domains=[<domain>] to WebSearch)
+  --context             → also call jsat__query(question=<question>) to ground the external answer against this codebase's actual usage (see Step 2). On by default when QUESTION's wording implies "in this repo" / "our" / "here" / "does our code";
+  --no-context          → skip codebase grounding even if the heuristic above would have triggered it (pure external lookup only)
 
 Examples:
   /jsat internet query what is the current stable version of pydantic
@@ -436,7 +429,6 @@ Flags:
   --service <name>  → scope all skills to one service (avoids timeout)
   --preview         → compose plan only, do NOT run any skills
   --continue        → resume the most recent in_progress magic session
-  --generate to Layer 5). When you add a skill this way, ALSO append it to the
 
 Examples:
 (see /jsat <command> for usage)
@@ -449,11 +441,10 @@ Merge a source branch into a target branch with graph-aware impact analysis, sem
 
 Flags:
   --dry-run          → run Phases 0-2 only (context + blast-radius + plan). Do NOT touch git state.
-  --strategy ours|theirs|manual  → tie-breaker for PURELY NON-SEMANTIC conflicts only
+  --strategy ours|theirs|manual  → tie-breaker for PURELY NON-SEMANTIC conflicts only (lockfiles, generated files — see Phase 2). Never applies to logic conflicts; those always go through semantic resolution in Phase 3 regardless of this flag. (default: manual — regenerate/union, never blind-pick)
   --no-verify        → skip Phase 5 (test-gaps/review) after the merge — NOT recommended
   --continue         → resume a merge that is already in progress (working tree has an in-progress merge)
   --allow-dirty      → stash uncommitted changes before starting, restore after (Phase 0)
-  --dry-run was combined with a would-be-FF merge — report "would fast-forward" instead.
 
 Examples:
   /jsat-merge feature/checkout-retry main
@@ -466,15 +457,15 @@ Validate a database migration file for safety. Supports row count hints.
 /jsat migration [flags] <args>
 
 Flags:
-  --rows <table:N>[,<table:N>...]   → hint row count(s) for lock duration estimation.
+  --rows <table:N>[,<table:N>...]   → hint row count(s) for lock duration estimation. `jsat__validate_migration` accepts only `file`; for each operation/table pair, use `jsat__estimate_lock_duration` with operation, table, and row_count. This is a separate estimate, not an input to migration validation.
 
 Examples:
   /jsat-migration db/migrations/0042_add_index.sql
-    → jsat__validate_migration(path="db/migrations/0042_add_index.sql")
+    → jsat__validate_migration(file="db/migrations/0042_add_index.sql")
 ```
 
 ### performance
-Profile the hot paths that matter — find the highest-traffic, highest-complexity functions, measure them, and fix the ones users actually wait on.
+Rank likely hot paths using graph complexity and fan-out, form cost hypotheses, and prioritize possible fixes; this is not runtime profiling.
 ```
 /jsat performance [flags] <args>
 
@@ -482,7 +473,6 @@ Flags:
   --service <name> → scope to one service (avoids timeout on large codebases)
   --top <N>        → focus on the top N candidates (default 10)
   --dry-run        → report candidates and a fix plan only; do not modify code
-  --dry-run mode. Never change a public signature inside a performance pass.
 
 Examples:
   /jsat-performance --top 5 payments.py
@@ -570,7 +560,6 @@ Answer a question about this codebase using JSAT's graph index. Supports service
 Flags:
   --service <name>  → scope answer to one service (reduces context, avoids timeout)
   --short           → prepend brevity constraint (≤3 sentences)
-  --service SCOPE SEMANTICS (unverified against tool internals — flag this
 
 Examples:
   /jsat-query what does the payment service do?
@@ -588,7 +577,6 @@ Flags:
   --abort        → run `git rebase --abort` and stop (escape hatch, no analysis)
   --no-verify    → skip Phase 3 (test-gaps/breaking check) after the rebase — NOT recommended
   --allow-dirty  → stash uncommitted changes before starting, restore after (Phase 0)
-  --continue` — do not bypass with git's own `--no-verify` unless the user
 
 Examples:
   /jsat-rebase main
@@ -601,13 +589,13 @@ Show recent changes in the codebase. Supports time range and author filters.
 /jsat recent [flags] <args>
 
 Flags:
-  --since <time>    → limit to changes since (24h, 7d, 30d)
-  --author <name>   → filter by commit author name (substring match)
-  --service <name>  → scope to one service's files (takes precedence over a
+  --since <duration> → pass the rolling time window (e.g. 24h, 7d, 30d)
+  --author <name>    → filter the returned entries by author client-side only
+  --service <name>   → filter the returned entries by service client-side only
 
 Examples:
   /jsat-recent
-    → jsat__get_recent_changes(target=".")   — see SCOPE WARNING below
+    → jsat__get_recent_changes(since="72h")
 ```
 
 ### refactor
@@ -650,7 +638,7 @@ Multi-model code review. Supports flags in $ARGUMENTS.
 Flags:
   --findings        → call jsat__get_review_findings to show results of last review
   --bugs            → call jsat__get_high_confidence_bugs to list confirmed bugs only
-  --min high        → filter to high-confidence findings only (applies to whichever
+  --min high        → filter to high-confidence findings only (applies to whichever of the above ran; strip BOTH "--min" and its value token before treating anything left over in $ARGUMENTS as a diff — a naive strip of just "--min" would leak the literal word "high"/"medium" into the diff text passed to submit_for_review)
   --min medium      → filter to medium+ (default)
 
 Examples:
@@ -668,7 +656,8 @@ Flags:
 
 Examples:
   /jsat-runbook PaymentService
-    → jsat__generate_runbook(target="PaymentService")
+    → confirm the service exists, gather graph/knowledge evidence, then compose
+      a grounded runbook (do not call the current generate_runbook wrapper)
 ```
 
 ### security
@@ -677,11 +666,11 @@ Run a security scan. Supports flags in $ARGUMENTS.
 /jsat security [flags] <args>
 
 Flags:
-  --file <path>          → call jsat__security_scan_file with file=<path>
-  --secrets              → call jsat__list_secrets to find hardcoded credentials
-  --auth                 → call jsat__get_auth_coverage to show auth gaps
-  --cves [path]          → CVE check (see "CVE check" below — does NOT call
-  --severity critical    → filter to critical only (pass severity_threshold="critical").
+  --file <path>          → call jsat__security_scan_file with file=<path> pass `severity=<level>` when --severity is also given
+  --secrets              → call jsat__list_secrets to find hardcoded credentials (--severity has NO effect here either — same reason)
+  --auth                 → call jsat__get_auth_coverage to show auth gaps (--severity has NO effect here either — same reason)
+  --cves [path]          → CVE check (see "CVE check" below — does NOT call jsat__get_dependency_cves directly). --severity DOES apply here, because this path reads jsat__security_review's output under the hood.
+  --severity critical    → filter to critical only (pass severity_threshold="critical"). Only takes effect on the default path scan and --cves (both go through jsat__security_review); has no effect when combined with --file, --secrets, or --auth.
   --severity high        → filter to high+ (default: medium). Same scope limit as above.
 
 Examples:
@@ -698,7 +687,7 @@ Examples:
 ```
 
 ### service-health-check
-Validate one service's readiness — CLAUDE.md completeness, catalog registration, auth coverage, test gaps, and index freshness for that service.
+Assess one indexed service's documentation, auth coverage, test gaps, security findings, and dependency impact.
 ```
 /jsat service-health-check [flags] <args>
 
@@ -746,9 +735,6 @@ Flags:
   --stage <1-7>    → resume from a specific stage (skip earlier stages)
   --dry            → show the sprint plan without running any tools
   --continue       → resume most recent in_progress sprint session
-  --continue, since that would run without the task the user originally gave
-  --stage <N> skips stages 1..N-1 entirely, but stages 2-7 all reference outputs
-  --stage both read ## Findings for prior-stage context, so it must exist from
 
 Examples:
 (see /jsat <command> for usage)
@@ -772,11 +758,11 @@ Build a verified map of this repository's test suite — structure, fixtures, mo
 /jsat test-atlas [flags] <args>
 
 Flags:
-  --depth quick      → Phases 0-3 only (tree, fixtures, mocking convention, flow map).
-  --depth standard   → (default) Phases 0-8: adds quality audit, risk-ranked gaps,
-  --depth deep       → standard + per-service behavioral coverage for every service
-  --service <name>   → scope the whole run to one indexed service (also the way to
-  --trend            → READ-ONLY: skip analysis and report the delta between the last
+  --depth quick      → Phases 0-3 only (tree, fixtures, mocking convention, flow map). Use to orient in an unfamiliar repo's tests.
+  --depth standard   → (default) Phases 0-8: adds quality audit, risk-ranked gaps, static CI-config check.
+  --depth deep       → standard + per-service behavioral coverage for every service and blast-radius fan-in for the top gaps. Slow on large repos.
+  --service <name>   → scope the whole run to one indexed service (also the way to stay inside the time budget on a large codebase)
+  --trend            → READ-ONLY: skip analysis and report the delta between the last comparable saved atlases (Phase 8). Takes no new measurement and saves nothing.
 
 Examples:
   /jsat-test-atlas
@@ -795,7 +781,7 @@ Find untested code paths and optionally generate tests. Supports flags in $ARGUM
 Flags:
   --generate         → after finding gaps, call jsat__generate_unit_test for each gap
   --integration      → call jsat__generate_integration_test instead of unit tests
-  --contract <A> <B> → call jsat__generate_contract_test between two services;
+  --contract <A> <B> → call jsat__generate_contract_test between two services; <A> is ALWAYS the producer, <B> is ALWAYS the consumer (this matches the tool's required `producer`/`consumer` schema fields — order matters, it is not symmetric)
   --untested         → call jsat__list_untested_paths for a flat list
   --service <name>   → scope to one service (avoids timeout on large codebases)
 
@@ -825,7 +811,7 @@ Trace a call chain from a symbol through the codebase. Supports depth and direct
 /jsat trace [flags] <args>
 
 Flags:
-  --upstream         → find who calls <source> (see below — different tool, not
+  --upstream         → find who calls <source> (see below — different tool, not trace_call_chain, since there is no single target to trace to)
 
 Examples:
   /jsat-trace PaymentService.process RefundService.issue
@@ -840,7 +826,7 @@ Assess the blast radius of bumping a dependency — which files import it, how c
 
 Flags:
   --service <name>   → scope the import search to one service
-  --to <version>     → the target version being considered (used only for the summary
+  --to <version>     → the target version being considered (used only for the summary label; this command does not check the target version's own changelog/breaking-changes — that's a manual read of its release notes)
 
 Examples:
   /jsat-upgrade-impact requests
@@ -854,7 +840,7 @@ Prove a code change actually works by driving it end-to-end, prioritized by grap
 
 Flags:
   --service <name>   → scope graph lookups to one service (avoids timeout on large repos)
-  --claim <text>     → the specific behavior to verify ("returns 402 on insufficient funds")
+  --claim <text>     → the specific behavior to verify ("returns 402 on insufficient funds") instead of verifying everything blast-radius surfaces
 
 Examples:
   /jsat-verify src/payment/service.py
@@ -895,7 +881,7 @@ Examples:
 | `magic` | AI-orchestrated skill composer — analyzes any task and dynamically selects, orders, and runs the optimal JSAT skills to complete it. |
 | `merge` | Merge a source branch into a target branch with graph-aware impact analysis, semantic conflict resolution, and post-merge verification. |
 | `migration` | Validate a database migration file for safety. Supports row count hints. |
-| `performance` | Profile the hot paths that matter — find the highest-traffic, highest-complexity functions, measure them, and fix the ones users actually wait on. |
+| `performance` | Rank likely hot paths using graph complexity and fan-out, form cost hypotheses, and prioritize possible fixes; this is not runtime profiling. |
 | `plan` | Pre-implementation planning — six forcing questions + scope/architecture/security review before writing code. |
 | `pr-describe` | Compose a ready-to-post PR description from review findings, contract diff, and test coverage — pure recombination, no new analysis. |
 | `prompt-diff` | Show what you typed vs what JSAT sent to the AI after optimization. |
@@ -909,7 +895,7 @@ Examples:
 | `review` | Multi-model code review. Supports flags in $ARGUMENTS. |
 | `runbook` | Generate an incident runbook for a service or component. |
 | `security` | Run a security scan. Supports flags in $ARGUMENTS. |
-| `service-health-check` | Validate one service's readiness — CLAUDE.md completeness, catalog registration, auth coverage, test gaps, and index freshness for that service. |
+| `service-health-check` | Assess one indexed service's documentation, auth coverage, test gaps, security findings, and dependency impact. |
 | `short` | Ask any question — get the briefest possible correct answer (≤3 sentences). |
 | `smart` | Terse compression mode — answers in fragments, no filler, code intact. Supports --lite / --full / --ultra. |
 | `sprint` | Seven-stage delivery workflow — Think → Plan → Build → Review → Test → Ship → Reflect, each stage fast and focused. |

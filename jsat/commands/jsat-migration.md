@@ -6,29 +6,33 @@ Parse $ARGUMENTS for optional flags, then call jsat__validate_migration:
 
 Supported flags:
   --rows <table:N>[,<table:N>...]   → hint row count(s) for lock duration estimation.
-                       Multiple tables may be given as a comma-separated list in a
-                       single --rows (e.g. --rows orders:5000000,order_items:20000000).
-                       A migration touching several large tables needs all of them
-                       hinted, not just one — an unhinted table falls back to the
-                       tool's default assumption, which can understate lock duration
-                       on a table that's actually huge.
-  (no flag)          → validate migration file at path=<rest>
+                       `jsat__validate_migration` accepts only `file`; for each
+                       operation/table pair, use `jsat__estimate_lock_duration` with
+                       operation, table, and row_count. This is a separate estimate,
+                       not an input to migration validation.
+  (no flag)          → validate migration file at file=<rest>
 
 If $ARGUMENTS has no path after stripping flags: stop and ask the user for the
 migration file path rather than guessing one (e.g. the most recently modified file
 under a migrations/ directory) — validating the wrong file and calling it safe is
 worse than asking.
 
+Call `jsat__validate_migration(file=<path>)`; its required field is `file`, not
+`path`. The row-count estimate tool is a separate call and takes `operation`,
+`table`, and optional `row_count`.
+
 Examples:
   /jsat-migration db/migrations/0042_add_index.sql
-    → jsat__validate_migration(path="db/migrations/0042_add_index.sql")
+    → jsat__validate_migration(file="db/migrations/0042_add_index.sql")
 
   /jsat-migration --rows orders:5000000 db/migrations/0042.sql
-    → jsat__validate_migration(path="db/migrations/0042.sql", table_rows={"orders": 5000000})
+    → jsat__validate_migration(file="db/migrations/0042.sql"), then
+      jsat__estimate_lock_duration(operation=<operation>, table="orders",
+                                   row_count=5000000)
 
   /jsat-migration --rows orders:5000000,order_items:20000000 db/migrations/0042.sql
-    → jsat__validate_migration(path="db/migrations/0042.sql",
-        table_rows={"orders": 5000000, "order_items": 20000000})
+    → validate the file, then call jsat__estimate_lock_duration once per
+      operation/table pair; the tool accepts one table and row_count per call.
 
 Show for each SQL operation: lock type, estimated duration, danger level.
 

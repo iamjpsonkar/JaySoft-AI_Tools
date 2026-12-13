@@ -39,6 +39,26 @@ def test_extract_flags_examples_ignores_markdown_dividers():
 
 
 @pytest.mark.ci
+def test_extract_flags_examples_ignores_prose_and_keeps_wrapped_descriptions():
+    body = "\n".join([
+        "Supported flags:",
+        "  --service <name> → include the service in the incident description as",
+        "      context; this does not scope the server-side query",
+        "  (no flag) → run without service context",
+        "--service SCOPE SEMANTICS (unverified against tool internals)",
+        "--continue after an interruption knows about adaptively-added steps",
+        "  --since <duration> → set the incident time window",
+    ])
+    flags_block, _ = _extract_flags_examples(body)
+    assert "--service <name>" in flags_block
+    assert "context; this does not scope the server-side query" in flags_block
+    assert "no flag" not in flags_block
+    assert "--since <duration>" in flags_block
+    assert "SCOPE SEMANTICS" not in flags_block
+    assert "after an interruption" not in flags_block
+
+
+@pytest.mark.ci
 def test_extract_flags_examples_falls_back_when_nothing_matches():
     flags_block, examples_block = _extract_flags_examples("No flags or examples here.")
     assert "no flags" in flags_block.lower()

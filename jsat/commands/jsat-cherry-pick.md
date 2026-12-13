@@ -117,7 +117,8 @@ is a file path or symbol name, NOT a git ref, so `target=HEAD` is invalid; use
 blast_radius_diff's documented ref-shorthand instead to check the impact of the
 commit that just landed. Filter the result to breaking severity yourself (no
 `severity_filter` tool parameter exists).
-Call: jsat__get_test_gaps(path=<changed paths>) for gaps introduced during resolution.
+Call: jsat__get_test_gaps(path=<one changed path>) per path (or once per relevant
+common directory); the tool accepts one path string per call.
 
 If the pick had any conflicts to resolve, or Phase 1/4 found breaking impact: call
 jsat__knowledge_add(text="CHERRY-PICK: <commit> → <current branch> | Conflicts:

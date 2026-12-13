@@ -167,16 +167,33 @@ def _extract_flags_examples(body: str) -> tuple[str, str]:
     """
     lines = body.splitlines()
     flag_lines: list[str] = []
-    flag_line_re = re.compile(r"^--[A-Za-z]")
-    for line in lines:
-        stripped = line.strip()
-        # A flag definition line is near-universally "  --name ... " or
-        # "  --name <arg>   → description" across the whole catalog. Require a
-        # letter immediately after "--" so this doesn't also match markdown
-        # "---" dividers or prose that happens to use "--" as a dash (both
-        # confirmed polluting the generated Flags block before this fix).
-        if flag_line_re.match(stripped) and len(flag_lines) < 8:
-            flag_lines.append("  " + stripped)
+    flag_line_re = re.compile(r"^--[A-Za-z][A-Za-z0-9_-]*(?:\s|$)")
+    index = 0
+    while index < len(lines) and len(flag_lines) < 8:
+        stripped = lines[index].strip()
+        # A flag definition has a visible description arrow. Other lines that
+        # start with "--" are often prose about a flag, not definitions.
+        if flag_line_re.match(stripped) and "→" in stripped:
+            description = stripped
+            indent = len(lines[index]) - len(lines[index].lstrip())
+            index += 1
+            while index < len(lines):
+                continuation = lines[index]
+                continuation_text = continuation.strip()
+                continuation_indent = len(continuation) - len(continuation.lstrip())
+                if (
+                    not continuation_text
+                    or not continuation.startswith((" ", "\t"))
+                    or continuation_indent <= indent
+                    or continuation_text.startswith("--")
+                    or continuation_text.startswith("#")
+                ):
+                    break
+                description += " " + continuation_text
+                index += 1
+            flag_lines.append("  " + description)
+            continue
+        index += 1
     flags_block = "\n".join(flag_lines) if flag_lines else "  (no flags — see /jsat <command> for full behavior)"
 
     examples_block = "(see /jsat <command> for usage)"

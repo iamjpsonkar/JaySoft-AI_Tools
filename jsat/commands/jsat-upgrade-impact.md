@@ -34,12 +34,12 @@ Print: "🔍 Phase 1/4 — Importers: <N> files depend on <package> (<query|bash
 
 ## Phase 2 — Current risk (is staying on the old version dangerous?)
 
-Do NOT call jsat__get_dependency_cves directly — as of this writing it
-unconditionally returns `status: "not_implemented"` regardless of the repo, so it
-will never produce real data. Instead call jsat__security_review(path=".") and
-read its `cves` field — that is the actual working CVE data path.
+Call: jsat__get_dependency_cves(path=<repo>, cvss_min=7.0) for the direct
+dependency advisory lookup. Its `count` includes only scored advisories at or
+above the threshold; report `unscored_count` and `unscored_cves` separately,
+since unscored advisories are not included in `count`.
 
-Print: "🔒 Phase 2/4 — Current version CVEs: <N> (<severity breakdown>, via security_review)"
+Print: "🔒 Phase 2/4 — Current version CVEs: <N> (<severity breakdown>, <U> unscored)"
 
 ## Phase 3 — Blast radius of the importers
 

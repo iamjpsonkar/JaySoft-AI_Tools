@@ -17,7 +17,7 @@ Flag if:
   - node count is 0 (not indexed yet) → suggest /jsat-index .
   - jsat__health reports the AI provider unreachable → say so explicitly and
     name which AI-dependent commands (jsat__query, jsat__prompt_multi_agent,
-    jsat__crack, jsat__ithinking_execute) will degrade until it's back, and
+    jsat__crack) will degrade until it's back, and
     point out that AI-free tools (jsat__blast_radius, jsat__security_review,
     jsat__get_test_gaps, jsat__list_services/endpoints, jsat__get_function/class)
     are unaffected.

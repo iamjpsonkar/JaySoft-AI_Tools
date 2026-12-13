@@ -196,12 +196,14 @@ Print: "🔧 Phase 4/6 — Sanity: <pass/fail>, <N> files checked"
 
 ## Phase 5 — Verify (skipped if --no-verify)
 
-Call: jsat__get_test_gaps(path=<changed paths from Phase 0>) — flag any conflicted
-file that now has an uncovered path introduced by the resolution.
+Call: jsat__get_test_gaps(path=<one changed path>) for each changed path (or once
+per relevant common directory) — the tool accepts one path string per call. Flag
+any conflicted file that now has an uncovered path introduced by the resolution.
 Call: jsat__submit_for_review(diff=<git diff <target>..HEAD for the merge commit>)
   or jsat__get_high_confidence_bugs() if a review was already run this session.
-Call: jsat__blast_radius(target=<target branch tip>, severity_filter=["breaking"])
-  as a final breaking-change check now that the merge is actually applied.
+Call: jsat__blast_radius_diff(diff=<git diff <target>^1..HEAD>) as a final
+post-merge impact check. Its MCP schema does not accept `severity_filter`; filter
+the returned impacts to breaking severity client-side.
 
 Print: "🧪 Phase 5/6 — Verify: <N> test gaps, <N> confirmed bugs, <N> breaking (post-merge)"
 

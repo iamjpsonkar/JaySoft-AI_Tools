@@ -19,7 +19,7 @@ Supported flags:
   (no flag, no --service, no path)               → full, unscoped coverage report
 
 "TOP" UNCOVERED PATHS — ranking criterion (used by both the displayed list and
---generate; do not rank by whatever order the tool happens to return): rank by, in
+`--generate`; do not rank by whatever order the tool happens to return): rank by, in
 priority order: (1) public API endpoints from jsat__list_endpoints, (2) exported/
 public functions with the highest cyclomatic complexity if available from
 jsat__get_function, (3) functions on a breaking-severity blast-radius path if that
@@ -28,7 +28,7 @@ the tool's original order. This mirrors why coverage matters — an uncovered pu
 endpoint is a materially bigger risk than an uncovered private helper — and gives a
 reproducible answer to "top" instead of an implicit, undocumented one.
 
---generate DEFAULT CAP: if --generate is given WITHOUT --limit, do not generate a
+DEFAULT CAP FOR `--generate`: if --generate is given WITHOUT --limit, do not generate a
 test for every uncovered path found — on a large or low-coverage codebase this is
 unbounded (could be hundreds of jsat__generate_unit_test calls). Default to the top
 5 by the ranking above, print "Generating tests for top 5 of <N> uncovered paths —

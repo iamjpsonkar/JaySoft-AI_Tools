@@ -44,14 +44,16 @@ that <base> and <head> actually resolved to real refs (`git rev-parse` both)
 and that the repo has a contract surface to diff at all — if either check
 fails, report "contract diff could not be computed" instead of "no changes."
 Unless --no-tests: get the changed paths via `git diff <base>...<head> --name-only`,
-then call jsat__get_test_gaps(path=<those changed paths>). Apply the same
+then call jsat__get_test_gaps(path=<one changed path>) per path (or once per
+relevant common directory); the tool accepts one path string per call. Apply the same
 ambiguity check: if the changed-paths list is non-empty but get_test_gaps comes
 back empty, verify that's "fully covered" and not "tool couldn't analyze these
 paths" (e.g. unsupported file types, no test framework detected) before writing
 "No new gaps" — if there's no signal either way, say coverage could not be
 determined for these paths rather than asserting they're covered.
-Call: jsat__blast_radius_diff(diff=<git diff <base>...<head>>, severity_filter=["breaking"])
-  to surface anything the PR body must call out explicitly.
+Call: jsat__blast_radius_diff(diff=<git diff <base>...<head>>) to surface
+  potential breaking impacts, then filter the returned list client-side; the
+  MCP schema does not accept `severity_filter`.
 
 Print: "🔍 Phase 1/2 — Gathered: <N> review findings, contract score <X>, <N> test gaps, <N> breaking"
 

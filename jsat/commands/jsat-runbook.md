@@ -2,14 +2,14 @@
 description: Generate an incident runbook for a service or component.
 ---
 
-Parse $ARGUMENTS for optional subcommands, then call jsat__generate_runbook:
+Parse $ARGUMENTS for optional subcommands and target:
 
   sections <target>   → show section outline only (no full content)
-  (no subcommand)     → full runbook for target=<rest>
+  (no subcommand)     → full runbook for the target=<rest>
 
 If $ARGUMENTS is empty after stripping BUDGET flags (no target given at all,
 including "sections" with nothing after it): stop and ask for a target — do not
-call jsat__generate_runbook(target="") and let it guess.
+do not guess a target or call a tool with an empty argument.
 
 Before generating, call jsat__list_services() and confirm <target> matches an
 indexed service (or is a known component/file jsat__get_function /
@@ -17,9 +17,20 @@ jsat__get_class can resolve). If it doesn't match anything, suggest the closest
 name and stop — a runbook generated for a target that doesn't exist in the graph
 will fabricate plausible-sounding but ungrounded content instead of erroring.
 
+IMPORTANT — the current `jsat__generate_runbook` registry entry is not a usable
+runbook generator: its required argument is `hypothesis`, and its handler returns
+an incident investigation rather than a runbook. Do not call it with
+`target=<target>` or present its output as a generated runbook. Build the runbook
+from available graph evidence (`jsat__get_function`, `jsat__trace_call_chain`,
+`jsat__blast_radius`, `jsat__get_consumers`, `jsat__list_endpoints`, and
+`jsat__knowledge_search`). Use `jsat__query` only for narrative synthesis when
+available, and label inferred or unavailable details. Do not invent contacts or
+operational procedures absent from the repo or knowledge base.
+
 Examples:
   /jsat-runbook PaymentService
-    → jsat__generate_runbook(target="PaymentService")
+    → confirm the service exists, gather graph/knowledge evidence, then compose
+      a grounded runbook (do not call the current generate_runbook wrapper)
 
   /jsat-runbook sections PaymentService
     → outline only: symptoms, diagnosis, rollback, escalation, monitoring
@@ -31,13 +42,11 @@ Full runbook includes:
   4. Escalation path and contacts
   5. Prevention and monitoring checklist
 
-jsat__generate_runbook synthesizes prose from the graph and, like jsat__query,
-needs a working LLM backend — expect the same "[AI unavailable: ..." failure
-mode when the provider is down (confirmed common, not rare). If it fails that
-way, do not fabricate a runbook from memory. Fall back to assembling the raw
-material yourself from AI-free tools and present it as a rougher, unpolished
-runbook rather than silently degrading quality:
-  - Symptoms/diagnosis → jsat__trace_call_chain(symbol=<target's entry point>)
+When narrative synthesis is unavailable or the AI backend is down, assemble only
+the raw material you can verify from AI-free tools and label it as such:
+  - Symptoms/diagnosis → use jsat__trace_call_chain(from=<entry point>,
+    to=<known target symbol>) when both ends are known; otherwise use direct
+    symbol details and do not invent a call chain
   - Blast radius / what breaks → jsat__blast_radius(target=<target>)
   - Escalation / ownership → jsat__list_services() metadata for <target>, plus
     jsat__get_consumers(target=<target>) for who else depends on it

@@ -9,8 +9,8 @@ Parse $ARGUMENTS for optional flags:
   --continue   → resume the most recent in_progress crack session
   (no flag)    → 6-phase mode with artifact carry-forward (recommended)
 
-If --phases N is given and N is not an integer in [2, 6]: do not silently clamp
-or guess — say "invalid --phases value '<N>', must be 2-6" and default to 6
+For an invalid `--phases` value (not an integer in [2, 6]), do not silently
+clamp or guess — say "invalid --phases value '<N>', must be 2-6" and default to 6
 rather than proceeding with an undefined phase split.
 
 ## --continue Flag
@@ -134,8 +134,8 @@ the call, treat that ENTIRE phase slot's output as INVALID, not as a real handof
     not real analysis. Run `/jsat doctor` to check the AI provider, or `jsat ai use
     <provider>` to switch, then retry this phase."
   - Update the session file to leave that phase unchecked (do not mark "- [x]") so
-    --continue will retry it once the backend is fixed, and STOP the war room rather
-    than cascading through remaining phases on top of a broken foundation.
+    the --continue flag will retry it once the backend is fixed, and STOP the war
+    room rather than cascading through remaining phases on a broken foundation.
 
 ## War Room Phases (6-phase / N=6 templates — for N<6, combine per the "combined-role
 phase slot" section above, keeping each role's own Structure block and extracting one

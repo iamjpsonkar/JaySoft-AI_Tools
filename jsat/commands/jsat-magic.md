@@ -211,10 +211,12 @@ it. jsat-internet.md's own Step 0 handles this by falling back to jsat__query
 alone; magic does not need separate handling beyond noting in the summary that
 the external half of a Layer W result ran degraded if that fallback fired.
 
-If --service was given, pass service_filter=<name> (or service=<name> where
-supported) to ALL Layer 1-5 tool calls: blast_radius, query, test-gaps, coverage,
-security, incident. This is the primary mechanism for preventing timeouts on
-large repos.
+If --service was given, use only the scope field each MCP tool actually
+supports: `service_filter` for blast_radius, `service` for query, get_test_gaps,
+and behavioral coverage, and the service root as `path` for security_review.
+`investigate_incident` has no service/service_filter argument; include the service
+name in the description as context, but do not claim the result is server-side
+scoped. Do not pass an unsupported scope field.
 
 Announce the composed plan before running:
   "✨ Magic Plan (<N> skills, <depth> depth):"
@@ -256,12 +258,15 @@ Print: "📄 Session: ~/.jsat/sessions/<filename>"
 
 ## Step 3 — Execute adaptively
 
-CRITICAL: Use ONLY jsat__* MCP tools for every skill step.
-  NEVER use Bash, Read, Explore, WebSearch, or other native tools as substitutes.
-  jsat tools have full graph access; native tools do not. The ONE exception: if
-  Layer W (internet) was selected in Step 2, that step's own file
-  (jsat-internet.md) is authorized to call WebSearch/WebFetch directly — see 2f.
-  No other step in this run gets that exception (gcp-logs is never part of a magic run).
+CRITICAL: Use jsat__* MCP tools for graph analysis; do not replace graph queries
+with Bash, Read, or Explore. Native tools may be used only for the session/action
+files this command requires and for code edits/tests when the original task
+explicitly asks for implementation. Do not install packages, mutate Git state,
+or perform destructive/wide actions unless the user explicitly requested them.
+The ONE external research exception: if Layer W (internet) was selected in Step 2,
+that step's own file (jsat-internet.md) is authorized to call WebSearch/WebFetch
+directly — see 2f. No other step in this run gets that exception (gcp-logs is
+never part of a magic run).
 
 Universal flag carry-through: if _BUDGET or _DASHBOARD were set by the universal flags
 preamble, add them to EVERY jsat MCP tool call in this section:
@@ -279,13 +284,14 @@ For each selected skill in layer order:
      (append _budget and _dashboard if set — see carry-through rules above)
   3. Show result under: "✅ <skill>: <1-sentence finding>"
   4. ADAPT: if the finding reveals new information needs, add skills from later
-     layers (example: blast-radius shows breaking changes → add test-gaps
-     --generate to Layer 5). When you add a skill this way, ALSO append it to the
+     layers (example: blast-radius shows breaking changes → add test-gap analysis
+     to Layer 5; test-generation tools return suggested prompts, not test code).
+     When you add a skill this way, ALSO append it to the
      session file's ## Steps list as a new "- [ ] <skill> (added adaptively after
      <triggering-skill>)" line immediately — not just to ## Findings — so a
      --continue after an interruption knows about it. An adaptively-added step
      that only lives in prose findings and never reaches the checklist is
-     invisible to resume logic and will silently vanish on --continue.
+     invisible to resume logic and will silently vanish when the session resumes.
   5. CONVERGE — concrete rubric, not vibes (ALL THREE must hold, not just "feels
      complete"):
        a. The WHAT extracted in Step 1 has been directly answered by at least one
@@ -362,14 +368,19 @@ File format:
 
 Print: "📋 Actions: <path>"
 
-Now read that file and execute each "- [ ]" action in sequence:
-  1. Execute the action (run command, edit file, install package, etc.)
+Now read that file and execute each "- [ ]" action in sequence only when it is
+within the original request and does not require unrequested destructive or
+outward-facing work:
+  1. Execute an authorized action (for code work, edit and test as requested)
   2. Update the file: "- [ ]" → "- [x] (done: <result>)"
   3. Append to ## Completed Actions: "<action>: <result>"
   4. Continue to next action
 
 When all actions are done: set status → completed in the actions file.
 Print: "✅ All actions complete: <path>"
+
+Leave unrequested installs, Git mutations, or destructive/wide actions pending
+and report them as follow-ups; do not infer authorization from a generated plan.
 
 
 HOW TO RESPOND: Actually invoke the tool(s) described above, then reply with a direct, useful answer built from the result — interpret it for the user in plain language. Do not merely describe what the tool does, and do not echo raw JSON. If a tool returns an intermediate artifact (e.g. an optimized prompt), use it to finish the task rather than presenting it as the final answer.

@@ -6,9 +6,7 @@ Parse $ARGUMENTS for optional flags, then call the right security tool:
 
 Supported flags:
   --file <path>          → call jsat__security_scan_file with file=<path>
-                            (--severity has NO effect on this call — the tool
-                            takes no severity_threshold param; if combined,
-                            say so and show unfiltered results)
+                            pass `severity=<level>` when --severity is also given
   --secrets              → call jsat__list_secrets to find hardcoded credentials
                             (--severity has NO effect here either — same reason)
   --auth                 → call jsat__get_auth_coverage to show auth gaps
@@ -25,11 +23,10 @@ Supported flags:
   (no flag / path only)  → call jsat__security_review with path=<rest or ".">
 
 Flags are independent scans over different data, not composable filters on each
-other: --severity only has an effect on tools that accept severity_threshold
-(currently jsat__security_review and, by extension, --cves since it reads
-security_review's output — --file/--secrets/--auth ignore it, so state that
-plainly if the user combines --severity with one of those rather than silently
-dropping it).
+other. `--file` accepts `severity` (default "medium"); the default scan and
+`--cves` use `severity_threshold`. `--secrets` and `--auth` have no severity
+argument, so state that `--severity` cannot filter those results rather than
+silently dropping it.
 
 Examples:
   /jsat-security
@@ -44,16 +41,15 @@ Examples:
     → jsat__security_review(path="src/payment/") → read its `cves` field
 
 CVE check (--cves):
-  Do NOT call jsat__get_dependency_cves directly — as of this writing it
-  unconditionally returns `status: "not_implemented"` regardless of the repo or
-  package, so it will never produce real data and a command built only on it
-  would silently report "0 CVEs" forever, which is worse than an error because
-  it looks like a clean bill of health. Instead call
-  jsat__security_review(path=<path or ".">) and read its `cves` field — that is
-  the actual working CVE data path (same fix as /jsat-upgrade-impact Phase 2).
-  If the `cves` field is itself empty/absent from the response, report that
-  explicitly as "no CVE data returned" rather than as "0 vulnerabilities found" —
-  those are different claims and conflating them overstates confidence.
+  `jsat__get_dependency_cves` is implemented and queries OSV; it accepts
+  `path` and `cvss_min`. For this command, keep using
+  `jsat__security_review(path=<path or ".">, severity_threshold=<level>)` and
+  read its `cves` field so the severity option is applied consistently. If the
+  `cves` field is empty/absent, report "no CVE data returned" rather than
+  "0 vulnerabilities found". For a direct dependency-only lookup, use
+  `jsat__get_dependency_cves(path=<path or ".">, cvss_min=<threshold>)`;
+  report `unscored_count`/`unscored_cves` separately because those advisories
+  are not included in its thresholded `count`.
 
 Group findings by severity: Critical → High → Medium → Low.
 For each finding: file, line, rule ID, description, remediation.

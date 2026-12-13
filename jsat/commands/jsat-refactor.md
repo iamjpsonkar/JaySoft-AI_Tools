@@ -48,8 +48,9 @@ Print: "🔧 Phase 2/4 — <N> steps, each behaviour-preserving"
 For each step in Phase 2:
   1. jsat__blast_radius(target=<symbol at that step>) → confirm the step touches no
      file outside the planned surface
-  2. jsat__get_test_gaps(path=<files the step touches>) → the step's files need a test
-     before they are moved or it is untested-code-in-motion
+  2. jsat__get_test_gaps(path=<one file the step touches>) per file (or once per
+     relevant common directory) → the step's files need a test before they are
+     moved or it is untested-code-in-motion. The tool accepts one path string per call.
   3. If the step touches a symbol with >0 downstream CALLS edges, that step MUST be a
      separate commit — never bundle a caller-switch with a rename
 Produce the commit list: commit message, files, and the verification command for each.

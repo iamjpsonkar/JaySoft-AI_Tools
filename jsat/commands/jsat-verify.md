@@ -35,7 +35,8 @@ jsat__blast_radius_diff(diff=<git diff>) if no target was given — verify the
 current uncommitted change). Extract the list of behaviors/callers actually
 affected — this is what needs live verification, not the whole file.
 
-Call: jsat__get_test_gaps(path=<target or changed paths>) to see which of those
+Call: jsat__get_test_gaps(path=<one target/changed path>) per path (or once per
+relevant common directory); the tool accepts one path string per call. See which of those
 affected behaviors already have automated coverage (lower priority to hand-verify)
 vs none (highest priority — this is the actual risk).
 
@@ -94,12 +95,12 @@ Print progress per behavior: "▶ Phase 2/4 — Verifying: <behavior> ... <pass/
 
 ## Phase 3 — Cross-check against static analysis
 
-Re-run whichever call Phase 1 actually used: jsat__blast_radius(target=<target>,
-severity_filter=["breaking"]) if a <target> was given, or
-jsat__blast_radius_diff(diff=<same diff used in Phase 1>, severity_filter=["breaking"])
-if Phase 1 fell back to the diff (no <target> given) — do not switch to the
-target-based call here if Phase 1 never had a target to begin with, since a
-diff-scoped verification has no single symbol to re-query.
+Re-run whichever call Phase 1 actually used: `jsat__blast_radius(target=<target>)`
+if a target was given, or `jsat__blast_radius_diff(diff=<same diff used in Phase 1>)`
+if Phase 1 fell back to the diff (no target given). Neither MCP schema accepts
+`severity_filter`; filter returned impacts to breaking severity client-side. Do
+not switch to the target-based call here if Phase 1 never had a target to begin
+with, since a diff-scoped verification has no single symbol to re-query.
 If a breaking impact from Phase 1 was NOT actually observed as broken in Phase 2,
 flag the discrepancy explicitly (either the static analysis over-flagged it, or
 the live verification missed it — never silently resolve which).

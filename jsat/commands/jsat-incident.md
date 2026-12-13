@@ -5,7 +5,7 @@ description: Investigate a production incident. Supports subcommands in $ARGUMEN
 Parse $ARGUMENTS for an optional subcommand, then call the right tool:
 
 Subcommands:
-  hypotheses          → call jsat__get_hypotheses to list ranked root-cause hypotheses
+  hypotheses          → show hypotheses from the prior jsat__investigate_incident result
   recent [path]       → call jsat__get_recent_changes to show recent commits in area
   runbook <svc>       → delegate to jsat-runbook.md's full behavior. Read the file
                         at jsat/commands/jsat-runbook.md now (Read tool, exact path
@@ -16,15 +16,9 @@ Subcommands:
                         correctly routes to the outline-only mode instead of always
                         calling the full generator; (2) run its pre-check —
                         jsat__list_services() to confirm <svc> resolves to a real
-                        indexed service before generating anything; (3) on
-                        "[AI unavailable...]" from jsat__generate_runbook, use its
-                        documented raw-graph fallback (trace_call_chain,
-                        blast_radius, list_services, get_consumers, list_endpoints)
-                        and the same "⚠ AI unavailable — assembled runbook..." label
-                        — never fall back to a plain jsat__generate_runbook(target=X)
-                        call with no validation and no degraded-mode handling, since
-                        that reintroduces exactly the duplication this delegation
-                        exists to avoid.
+                        indexed service; and (3) follow that file's warning that
+                        the current generate_runbook MCP wrapper does not actually
+                        generate a runbook. Use its graph-evidence workflow instead.
   (no subcommand)     → call jsat__investigate_incident with description=<rest>
 
 If no subcommand matched AND the remaining text is empty (e.g. bare `/jsat-incident`
@@ -38,23 +32,26 @@ has no "[AI unavailable]" failure mode.
 
 Supported flags:
   --since <time>      → limit commit search to window (24h, 7d)
-  --service <name>    → scope graph correlation to one service
+  --service <name>    → include the service name in the incident description as
+                         context; the MCP schema has no service filter, so do not
+                         claim this restricts the server-side search
 
 Examples:
   /jsat-incident 500 errors spiking on checkout since 14:00
     → jsat__investigate_incident(description="500 errors spiking on checkout since 14:00")
 
   /jsat-incident hypotheses
-    → jsat__get_hypotheses()  (after a previous investigation)
+    → show the ranked hypotheses returned by the prior investigation; if none
+      are available in this conversation, ask for the incident description
 
   /jsat-incident recent src/payment/
-    → jsat__get_recent_changes(target="src/payment/")
+    → jsat__get_recent_changes(since="72h"), then filter returned entries by
+      path client-side; this is not a server-side path-scoped query
 
   /jsat-incident runbook PaymentService
     → follow jsat-runbook.md's full flow: confirm "PaymentService" resolves via
-      jsat__list_services() first, THEN jsat__generate_runbook(target="PaymentService")
-      (or its AI-unavailable raw-graph fallback if that call degrades) — not a bare
-      unvalidated tool call
+      jsat__list_services() first, then follow its evidence-based workflow; the
+      current generate_runbook wrapper does not return a runbook
 
   /jsat-incident runbook sections PaymentService
     → follow jsat-runbook.md's `sections` mode: outline only, no full content

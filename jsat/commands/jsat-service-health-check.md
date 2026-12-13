@@ -1,5 +1,5 @@
 ---
-description: Validate one service's readiness — CLAUDE.md completeness, catalog registration, auth coverage, test gaps, and index freshness for that service.
+description: Assess one indexed service's documentation, auth coverage, test gaps, security findings, and dependency impact.
 ---
 
 Parse $ARGUMENTS for the target service name (required — this is scoped, not repo-wide).
@@ -56,8 +56,9 @@ Print: "📄 Phase 2/4 — Docs: <complete/partial/missing> — <what's missing>
 
 Call: jsat__get_test_gaps(path=<service path>) — top 3 uncovered paths.
 Call: jsat__security_review(path=<service path>) — critical/high findings only.
-Call: jsat__blast_radius(target=<service entry point>, severity_filter=["breaking"])
-  — anything currently in a breaking state relative to its dependents.
+Call: jsat__blast_radius(target=<service entry point>) and filter the returned
+impacts to breaking severity client-side; the MCP schema does not accept
+`severity_filter`.
 
 Print: "🧪 Phase 3/4 — Quality: <N> test gaps, <N> security findings, <N> breaking"
 

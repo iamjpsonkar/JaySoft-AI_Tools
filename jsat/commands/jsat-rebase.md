@@ -53,19 +53,17 @@ Run via Bash, in order:
 
 Call: jsat__get_index_status() and jsat__list_services() for context.
 
-  git tag --points-at <onto>..HEAD   → tags pointing at any commit in the range
-                                       about to be rewritten. Rebase gives every
-                                       replayed commit a NEW hash; git does NOT
-                                       move tags to follow — any tag found here
-                                       will keep pointing at the OLD (now
-                                       dangling/orphaned) commit after the rebase
-                                       completes, silently diverging from the
-                                       branch. If any are found, list them now and
-                                       warn the user up front; do not discover
-                                       this after the fact. Also check
-                                       `git branch --points-at <onto>..HEAD`
-                                       (excluding the branch being rebased itself)
-                                       for any other branch anchored in the range.
+  git rev-list <onto>..HEAD          → enumerate commits about to be rewritten.
+                                       `git tag --points-at` and
+                                       `git branch --points-at` each accept one
+                                       object, not a revision range: run each
+                                       command for every SHA from `git rev-list`,
+                                       deduplicate the names, and exclude the
+                                       branch being rebased itself. Rebase gives
+                                       replayed commits new hashes; Git does not
+                                       move tags/other branches to follow. List
+                                       any refs found and warn the user before
+                                       proceeding.
 
 If --abort: `git rebase --abort`, print confirmation, stop. No further phases.
 If --continue: skip to Phase 2 using `git diff --name-only --diff-filter=U`.
@@ -117,8 +115,11 @@ Print progress per commit: "⚙️ Phase 2/3 — Replayed <short-hash> (<N> conf
 
 ## Phase 3 — Verify (skipped if --no-verify)
 
-Call: jsat__blast_radius(target=HEAD, severity_filter=["breaking"]) — post-rebase check.
-Call: jsat__get_test_gaps(path=<changed paths>) for any gap introduced during resolution.
+Call: jsat__blast_radius_diff(diff=<git diff <onto>...HEAD>) for the post-rebase
+impact check. Its MCP schema does not accept `severity_filter`; filter the
+returned impacts to breaking severity client-side.
+Call: jsat__get_test_gaps(path=<one changed path>) for each changed path (or once
+per relevant common directory); the tool accepts one path string per call.
 
 If --allow-dirty stashed changes in Phase 0: `git stash pop` now, whether the
 rebase succeeded or was aborted — the user's WIP must come back either way. If

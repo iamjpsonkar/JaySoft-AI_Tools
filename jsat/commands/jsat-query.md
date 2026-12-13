@@ -9,7 +9,7 @@ Supported flags:
   --short           → prepend brevity constraint (≤3 sentences)
   (no flag)         → full graph query
 
---service SCOPE SEMANTICS (unverified against tool internals — flag this
+SERVICE SCOPE SEMANTICS (unverified against tool internals — flag this
 uncertainty rather than assuming): this command file does not know, and cannot
 promise, whether jsat__query(service=<name>) hard-filters the graph to that
 service's nodes/edges only, or uses it as a soft ranking hint while still
