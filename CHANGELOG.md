@@ -2,7 +2,7 @@
 
 All notable changes to JSAT.
 
-## [Unreleased]
+## [0.4.26] — 2026-12-13
 
 ### Added
 
