@@ -79,6 +79,45 @@ def _load_jsat_skills() -> dict[str, tuple[str, str]]:
 
 _JSAT_SKILLS: dict[str, tuple[str, str]] = _load_jsat_skills()
 
+
+def _copilot_prompt_filename(name: str) -> str:
+    """Return the VS Code prompt-file name for a JSAT command."""
+    return f"{name}.prompt.md"
+
+
+def _write_copilot_prompts(repo: Path) -> Path:
+    """Install one VS Code Copilot prompt per JSAT command."""
+    prompts_dir = repo.resolve() / ".github" / "prompts"
+    prompts_dir.mkdir(parents=True, exist_ok=True)
+
+    dispatcher = (
+        "---\n"
+        "description: Run a JSAT command and use the result to answer the user\n"
+        "---\n\n"
+        "Use the JSAT MCP tools when this task is relevant to repository understanding.\n"
+        "Available workflows are `/jsat-*` prompt files. Choose the most specific JSAT workflow,\n"
+        "invoke its MCP tool or tools, interpret the result, and give a direct useful answer.\n"
+        "Do not merely echo JSON or raw tool output.\n"
+    )
+    (prompts_dir / "jsat.prompt.md").write_text(dispatcher, encoding="utf-8")
+
+    for name, (description, instruction) in _JSAT_SKILLS.items():
+        prompt_name = _copilot_prompt_filename(name)
+        instruction = instruction.replace(
+            "$ARGUMENTS",
+            "${input:Task or arguments}",
+        )
+        content = (
+            "---\n"
+            f"description: {description}\n"
+            "---\n\n"
+            f"{instruction}\n\n"
+            f"{_JSAT_CMD_DIRECTIVE.lstrip()}\n"
+        )
+        (prompts_dir / prompt_name).write_text(content, encoding="utf-8")
+
+    return prompts_dir
+
 # Appended to every generated command so the assistant delivers a real answer
 # instead of stopping at raw tool output. Without this, some tools (especially
 # ones that return an intermediate artifact like an optimized prompt or a JSON

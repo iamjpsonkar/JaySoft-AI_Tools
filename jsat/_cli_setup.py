@@ -21,7 +21,7 @@ def cmd_disconnect(
     tool: str = typer.Argument(
         "claude",
         help="Tool to disconnect: claude | codex | opencode | ollama | cursor | windsurf "
-             "| continue | zed | gemini | bob | all",
+             "| continue | zed | gemini | bob | copilot | all",
     ),
     scope: str = typer.Option(
         "project",
@@ -48,6 +48,7 @@ def cmd_disconnect(
     jsat disconnect continue                ← Continue.dev
     jsat disconnect zed                     ← Zed editor
     jsat disconnect gemini                  ← Gemini CLI
+    jsat disconnect copilot                 ← GitHub Copilot in VS Code
     jsat disconnect all                     ← every tool at once
     """
     import json as _json
@@ -56,7 +57,7 @@ def cmd_disconnect(
 
     # Validate tool name upfront (L7 fix: was previously checked at the end)
     _valid_tools = ("claude", "codex", "opencode", "ollama", "cursor", "windsurf",
-                    "continue", "zed", "gemini", "bob", "all")
+                    "continue", "zed", "gemini", "bob", "copilot", "all")
     if tool_lower not in _valid_tools:
         from jsat._ai.aliases import is_provider_alias, suggest
         err.print(f"[red]Unknown tool:[/] {tool}")
@@ -200,6 +201,35 @@ def cmd_disconnect(
                 # Symmetric with `jsat connect opencode --agents-md`: strip only
                 # the marked block, leaving any of the user's own AGENTS.md content.
                 _remove_jsat_block(Path.cwd() / "AGENTS.md")
+
+    # ── github copilot (VS code) ──────────────────────────────────────────────
+    if tool_lower in ("copilot", "all"):
+        from jsat._cli_connect import _copilot_config_path
+
+        copilot_scopes = ["project", "global"] if scope == "all" or tool_lower == "all" else [scope]
+        for copilot_scope in copilot_scopes:
+            config_path = _copilot_config_path(
+                copilot_scope,
+                Path.cwd() if copilot_scope == "project" else Path.home(),
+            )
+            removed_any |= _remove_from_standard(
+                "GitHub Copilot", config_path, key="servers"
+            )
+        if not keep_skills:
+            prompts_dir = Path.cwd() / ".github" / "prompts"
+            if prompts_dir.exists():
+                removed_prompts = [
+                    path for path in prompts_dir.glob("jsat*.prompt.md")
+                ]
+                for path in removed_prompts:
+                    path.unlink()
+                if removed_prompts:
+                    console.print(
+                        f"[green]✓[/] Removed {len(removed_prompts)} Copilot prompt "
+                        f"file(s) from [bold]{prompts_dir}[/]"
+                    )
+                    removed_any = True
+            _remove_jsat_block(Path.cwd() / ".github" / "copilot-instructions.md")
 
     # ── cursor ────────────────────────────────────────────────────────────────
     if tool_lower in ("cursor", "all"):

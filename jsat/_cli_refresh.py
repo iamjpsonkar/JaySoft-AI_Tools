@@ -23,9 +23,11 @@ from ._cli_common import _read_json, _write_json, app, console, err
 
 __all__: list[str] = []
 
-_SKILL_TOOLS: tuple[str, ...] = ("claude", "codex", "opencode", "bob", "continue")
+_SKILL_TOOLS: tuple[str, ...] = (
+    "claude", "codex", "opencode", "bob", "continue", "copilot",
+)
 # Tools whose skill targets exist at BOTH project and global scope.
-_SCOPED_TOOLS: tuple[str, ...] = ("claude", "opencode", "bob")
+_SCOPED_TOOLS: tuple[str, ...] = ("claude", "opencode", "bob", "copilot")
 
 _PYPI_JSON = "https://pypi.org/pypi/jsat/json"
 _TOOL_LABELS = {
@@ -34,6 +36,7 @@ _TOOL_LABELS = {
     "opencode": "OpenCode",
     "bob": "Bob",
     "continue": "Continue.dev",
+    "copilot": "GitHub Copilot",
 }
 
 
@@ -106,6 +109,9 @@ def _tool_config_path(tool: str, scope: str, repo_path: Path) -> Path:
     if tool == "opencode":
         from ._cli_connect import _opencode_config_path
         return _opencode_config_path(scope, repo_path)
+    if tool == "copilot":
+        from ._cli_connect import _copilot_config_path
+        return _copilot_config_path(scope, repo_path)
     if tool == "codex":
         from ._cli_connect import _codex_jsat_config_path
         return _codex_jsat_config_path()
@@ -123,6 +129,8 @@ def _artifacts_dir(tool: str, scope: str, repo_path: Path) -> Path:
     if tool == "codex":
         from ._cli_connect import _codex_jsat_skill_dir
         return _codex_jsat_skill_dir()
+    if tool == "copilot":
+        return repo_path / ".github" / "prompts"
     from ._cli_connect import _opencode_commands_dir
     return _opencode_commands_dir(scope, repo_path)
 
@@ -136,7 +144,13 @@ def _is_connected(tool: str, scope: str, repo_path: Path) -> bool:
     if tool == "continue":
         cfg = _read_json(path)
         return any(s.get("name") == "jsat" for s in cfg.get("mcpServers", []))
-    key = "mcp" if tool == "opencode" else "mcpServers"
+    key = (
+        "servers"
+        if tool == "copilot"
+        else "mcp"
+        if tool == "opencode"
+        else "mcpServers"
+    )
     return bool(_read_json(path).get(key, {}).get("jsat"))
 
 
@@ -167,6 +181,12 @@ def _expected_artifacts(
     if tool == "bob":
         rendered = _write_bob_commands(scope, commands_dir=out)
         return {p.name: p.read_bytes() for p in rendered.glob("*.md")}
+    if tool == "copilot":
+        prompts = out / ".github" / "prompts"
+        prompts.mkdir(parents=True, exist_ok=True)
+        from ._cli_skills_data import _write_copilot_prompts
+        _write_copilot_prompts(prompts.parent.parent)
+        return {p.name: p.read_bytes() for p in prompts.glob("jsat*.prompt.md")}
     raise NotImplementedError(tool)
 
 
@@ -188,6 +208,11 @@ def _sync_tool(
 ) -> RefreshLine:
     line = RefreshLine(tool=tool, scope=scope, status="ok")
     try:
+        if tool == "copilot" and scope == "global":
+            line.status = "skipped"
+            line.note = "project scope owns Copilot prompt artifacts"
+            return line
+
         if not _is_connected(tool, scope, repo_path):
             line.status = "skipped"
             line.note = "not connected (run `jsat connect %s` first)" % (
@@ -229,6 +254,11 @@ def _diff_files(tool: str, expected: dict[str, bytes], installed: Path) -> tuple
         current = _codex_skill_owned_files(installed) if installed.exists() else {}
     elif tool == "bob":
         current = {p.name: p for p in installed.glob("*.md")} if installed.exists() else {}
+    elif tool == "copilot":
+        current = (
+            {p.name: p for p in installed.glob("jsat*.prompt.md")}
+            if installed.exists() else {}
+        )
     else:
         # claude / opencode: only jsat-owned files are ever removed or compared.
         current = {p.name: p for p in installed.glob("jsat*.md")} if installed.exists() else {}
@@ -259,6 +289,9 @@ def _install_artifacts(tool: str, scope: str, repo_path: Path, source: Path) -> 
         _write_codex_skill(skill_dir=installed, source_dir=source)
     elif tool == "bob":
         _write_bob_commands(scope, commands_dir=installed)
+    elif tool == "copilot":
+        from ._cli_skills_data import _write_copilot_prompts
+        _write_copilot_prompts(repo_path)
     else:
         raise NotImplementedError(tool)
 
@@ -359,7 +392,7 @@ def cmd_refresh(
                              help="Repo path for project-scope skill targets"),
     ai: str | None = typer.Option(
         None, "--ai",
-        help="Only one tool: claude, codex, opencode, bob, continue, or 'all'"),
+        help="Only one tool: claude, codex, opencode, bob, continue, copilot, or 'all'"),
     check_only: bool = typer.Option(
         False, "--check-only",
         help="Report what would change; write nothing"),

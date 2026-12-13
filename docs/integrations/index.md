@@ -43,6 +43,19 @@ that matches the process you intend to run.
 
     [Complete native OpenCode guide](opencode.md)
 
+=== "GitHub Copilot"
+
+    VS Code GitHub Copilot gets JSAT MCP tools, repository instructions, and one
+    `/jsat-*` prompt per shipped workflow.
+
+    ```bash
+    jsat index .
+    jsat connect copilot
+    ```
+
+    Project wiring uses `.vscode/mcp.json`, `.github/copilot-instructions.md`,
+    and `.github/prompts/jsat-*.prompt.md`.
+
 === "Ollama local"
 
     JSAT talks directly to a model served by Ollama. No coding-client harness is involved.

@@ -2,6 +2,15 @@
 
 All notable changes to JSAT.
 
+## [Unreleased]
+
+### Added
+
+- **GitHub Copilot in VS Code integration.** `jsat connect copilot` now writes
+  JSAT into `.vscode/mcp.json`, adds `.github/copilot-instructions.md`, and
+  installs one `/jsat-*` prompt file for every shipped JSAT workflow.
+  Project and global scopes support MCP refresh and disconnection.
+
 ## [0.4.25] — 2026-10-09
 
 ### Added

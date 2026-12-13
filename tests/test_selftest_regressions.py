@@ -722,11 +722,25 @@ def test_mcp_shim_cfg_agrees_with_its_graph_path(tmp_path, monkeypatch):
         "print(json.dumps({'cfg': cfg.graph.path,"
         " 'data': str(jsat_data_dir(repo)/'graph'/'graph.db')}))"
     )
+    import os
+    import site
+
+    user_site = site.getusersitepackages()
+    pythonpath = os.environ.get("PYTHONPATH")
+    pythonpath = (
+        f"{pythonpath}{os.pathsep}{user_site}" if pythonpath else user_site
+    )
+
     out = subprocess.run(
         [sys.executable, "-c", probe],
         capture_output=True, text=True, timeout=120,
-        env={"JSAT_DATA_DIR": str(data), "PATH": "/usr/bin:/bin",
-             "HOME": str(tmp_path)},
+        env={
+            **os.environ,
+            "JSAT_DATA_DIR": str(data),
+            "PATH": "/usr/bin:/bin",
+            "HOME": str(tmp_path),
+            "PYTHONPATH": pythonpath,
+        },
     )
     payload = json.loads(out.stdout.strip().splitlines()[-1])
     assert payload["cfg"] == payload["data"], (

@@ -23,6 +23,7 @@ from ._cli_skills_data import (
     _JSAT_SKILLS,
     _write_bob_commands,
     _write_codex_skill,
+    _write_copilot_prompts,
     _write_jsat_dispatcher,
 )
 
@@ -680,6 +681,112 @@ def _connect_codex_mcp(
     return already
 
 
+def _copilot_config_path(scope: str, repo: str | Path) -> Path:
+    """Return VS Code MCP configuration path for project or user scope."""
+    if scope == "project":
+        return Path(repo).resolve() / ".vscode" / "mcp.json"
+    import os
+    if os.name == "nt":
+        appdata = os.environ.get("APPDATA")
+        base = Path(appdata) if appdata else Path.home() / "AppData" / "Roaming"
+        return base / "Code" / "User" / "mcp.json"
+    if os.uname().sysname == "Darwin":
+        return Path.home() / "Library" / "Application Support" / "Code" / "User" / "mcp.json"
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    base = Path(xdg) if xdg else Path.home() / ".config"
+    return base / "Code" / "User" / "mcp.json"
+
+
+def _connect_copilot_mcp(config_path: Path, binary: str, repo_path: str) -> bool:
+    """Write JSAT in VS Code's MCP configuration format."""
+    settings = _read_json_or_abort(config_path)
+    settings.setdefault("servers", {})
+    already = "jsat" in settings["servers"]
+    settings["servers"]["jsat"] = {
+        "type": "stdio",
+        "command": binary,
+        "args": ["mcp-server", "--repo", repo_path],
+        "env": {
+            "JSAT_MCP_ALLOW_INSECURE": "1",
+        },
+    }
+    _write_json(config_path, settings)
+    return already
+
+
+@connect_app.command("copilot")
+def cmd_connect_copilot(
+    scope: str = typer.Option(
+        "project",
+        "--scope", "-s",
+        help="'project' -> .vscode/mcp.json | 'global' -> VS Code user MCP config",
+    ),
+    global_: bool = typer.Option(
+        False,
+        "--global", "-g",
+        help="Shorthand for global VS Code user scope",
+    ),
+    repo: str = typer.Option(".", "--repo", "-r",
+                              help="Repository root passed to the MCP server"),
+    install_prompts: bool = typer.Option(
+        True,
+        "--install-prompts/--no-prompts",
+        help="Install /jsat-* Copilot prompt files",
+    ),
+    write_instructions: bool = typer.Option(
+        True,
+        "--copilot-instructions/--no-instructions",
+        help="Write repository Copilot instructions",
+    ),
+) -> None:
+    """Wire JSAT MCP, prompts, and instructions into GitHub Copilot in VS Code.
+
+    Project scope makes the integration travel with this repository. Global scope
+    writes it to the VS Code user MCP configuration.
+    """
+    effective_scope = "global" if global_ else scope
+    if effective_scope not in ("project", "global"):
+        err.print("[red]Scope must be 'project' or 'global'.[/]")
+        raise typer.Exit(1)
+
+    repo_path = str(Path(repo).resolve())
+    binary = _jsat_binary()
+    config_path = _copilot_config_path(effective_scope, repo_path)
+    already = _connect_copilot_mcp(config_path, binary, repo_path)
+
+    action = "Updated" if already else "Added"
+    console.print(
+        f"\n[green]✓[/] {action} JSAT MCP server for [bold]GitHub Copilot[/] "
+        f"({effective_scope})\n"
+        f"  Config : [cyan]{config_path}[/]\n"
+        f"  Binary : [cyan]{binary}[/]\n"
+        f"  Repo   : [cyan]{repo_path}[/]\n"
+    )
+
+    if install_prompts and effective_scope == "project":
+        prompts_dir = _write_copilot_prompts(Path(repo_path))
+        console.print(
+            f"[green]✓[/] Installed [cyan]/jsat[/] and "
+            f"[cyan]{len(_JSAT_SKILLS)} /jsat-* prompts[/] in [bold]{prompts_dir}[/]\n"
+        )
+
+    if write_instructions and effective_scope == "project":
+        instructions_path = Path(repo_path) / ".github" / "copilot-instructions.md"
+        _write_instructions_file(instructions_path)
+        _print_instructions_written(
+            instructions_path,
+            "GitHub Copilot",
+            "Copilot reads .github/copilot-instructions.md from the repository.",
+        )
+
+    console.print(
+        "[bold yellow]→ Restart VS Code[/] or reload the Copilot chat window.\n"
+        "  MCP tools: [dim]jsat__query · jsat__blast_radius · jsat__security_review ·[/]\n"
+        "             [dim]jsat__investigate_incident · jsat__index_repo · ...[/]\n"
+        "  Prompts: [dim]/jsat · /jsat-query · /jsat-security · /jsat-crack[/]\n"
+    )
+
+
 @connect_app.command("cursor")
 def cmd_connect_cursor(
     repo: str = typer.Option(".", "--repo", "-r"),
@@ -730,6 +837,7 @@ _MCP_CONFIG_PATHS: dict[str, tuple[str, str]] = {
     "windsurf": (".codeium/windsurf/mcp_config.json", ".codeium/windsurf/mcp_config.json"),
     "gemini":   (".gemini/settings.json",  ".gemini/settings.json"),
     "opencode": (".opencode/opencode.json", ".config/opencode/opencode.json"),
+    "copilot":  (".vscode/mcp.json",       ".config/Code/User/mcp.json"),
 }
 
 
@@ -737,7 +845,7 @@ _MCP_CONFIG_PATHS: dict[str, tuple[str, str]] = {
 def cmd_connect_github(
     tool: str = typer.Argument(
         "claude", help="AI tool to wire GitHub into: claude | cursor | codex | opencode "
-                       "| bob | windsurf | gemini",
+                       "| bob | windsurf | gemini | copilot",
     ),
     scope: str = typer.Option(
         "project", "--scope", "-s", help="'project' (this repo) | 'global' (all projects)",
@@ -806,6 +914,10 @@ def cmd_connect_github(
     elif tool_key == "opencode":
         # XDG-config-aware, matching `jsat connect opencode`'s scopes.
         config_path = _opencode_config_path(effective_scope, str(Path(repo).resolve()))
+    elif tool_key == "copilot":
+        config_path = _copilot_config_path(
+            effective_scope, str(Path(repo).resolve())
+        )
     else:
         project_rel, global_rel = _MCP_CONFIG_PATHS[tool_key]
         config_path = (
@@ -894,6 +1006,30 @@ def cmd_connect_github(
             }
         _write_json(config_path, settings)
         has_jsat = "jsat" in settings["mcp"]
+    elif tool_key == "copilot":
+        settings = _read_json_or_abort(config_path)
+        settings.setdefault("servers", {})
+        already = "github" in settings["servers"]
+        if remote:
+            settings["servers"]["github"] = {
+                "type": "http",
+                "url": _GITHUB_MCP_REMOTE,
+            }
+        else:
+            settings["servers"]["github"] = {
+                "type": "stdio",
+                "command": "docker",
+                "args": [
+                    "run", "-i", "--rm",
+                    "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+                    _GITHUB_MCP_IMAGE,
+                ],
+                "env": {
+                    "GITHUB_PERSONAL_ACCESS_TOKEN": f"${{{token_env}}}",
+                },
+            }
+        _write_json(config_path, settings)
+        has_jsat = "jsat" in settings["servers"]
     else:
         settings = _read_json_or_abort(config_path)
         settings.setdefault("mcpServers", {})
@@ -1280,6 +1416,8 @@ _CONNECT_LOCATIONS: list[tuple[str, Path, str]] = [
     ("Gemini CLI",            Path.home() / ".gemini" / "settings.json", "mcpServers"),
     ("Bob Shell (project)",   Path.cwd() / ".bob" / "settings.json",     "mcpServers"),
     ("Bob Shell (global)",    Path.home() / ".bob" / "settings.json",    "mcpServers"),
+    ("GitHub Copilot (project)", Path.cwd() / ".vscode" / "mcp.json", "servers"),
+    ("GitHub Copilot (global)", _copilot_config_path("global", Path.cwd()), "servers"),
 ]
 
 
@@ -1346,6 +1484,7 @@ def cmd_connect_list() -> None:
             "  [bold]jsat connect zed[/]        ← Zed editor\n"
             "  [bold]jsat connect gemini[/]     ← Gemini CLI\n"
             "  [bold]jsat connect bob[/]        ← Bob Shell\n"
+            "  [bold]jsat connect copilot[/]    ← GitHub Copilot (VS Code)\n"
         )
 
 

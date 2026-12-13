@@ -329,6 +329,7 @@ jsat connect windsurf                      # Windsurf (Codeium)
 jsat connect continue                      # Continue.dev
 jsat connect zed                           # Zed editor
 jsat connect gemini                        # Google Gemini CLI
+jsat connect copilot                       # GitHub Copilot in VS Code
 
 jsat connect github                        # GitHub MCP server, beside JSAT
 jsat connect list                          # show every active connection
