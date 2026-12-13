@@ -2,6 +2,16 @@
 
 All notable changes to JSAT.
 
+## [0.4.27] — 2026-12-13
+
+### Changed
+
+- Corrected shipped command-skill guidance to match current MCP schemas and
+  actual tool behavior, clarified partial-result limitations, and tightened
+  safeguards around indexing and Git operations.
+- Improved generated command help so it includes real flag definitions and
+  complete wrapped descriptions without treating prose as flags.
+
 ## [0.4.26] — 2026-12-13
 
 ### Added
