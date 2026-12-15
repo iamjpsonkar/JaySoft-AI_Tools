@@ -84,6 +84,7 @@ nav:
       - Configuration: configuration.md
       - Self-test: self-test.md
       - Publishing: publishing.md
+      - Virtual Company: virtual-company.md
 
 extra:
   social:

@@ -107,3 +107,4 @@ JSAT detects your environment on first run and selects the right backends automa
 - [Tools](tools.md) — the 15 JSAT tools explained
 - [Python SDK](sdk.md) — programmatic access
 - [Configuration](configuration.md) — `.jsat/config.yaml` reference
+- [Virtual Company](virtual-company.md) — phased file-based organization workflow and implementation status
