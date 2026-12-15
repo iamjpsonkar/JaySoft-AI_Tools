@@ -1,0 +1,14 @@
+{
+  "task_id": "TASK-0001",
+  "title": "Replace with a specific task title",
+  "description": "Describe the expected outcome and boundaries.",
+  "creator_id": "FOUNDER",
+  "assignee_id": "EMP-001",
+  "reviewer_id": "FOUNDER",
+  "priority": "normal",
+  "status": "CREATED",
+  "deadline": null,
+  "dependencies": [],
+  "expected_deliverables": [],
+  "activity_history": []
+}

@@ -1,0 +1,39 @@
+runtime:
+  status: not_configured
+  adapter: null
+  provider_agnostic: true
+  employee_bound_sessions: false
+  per_employee_permissions_enforced: false
+  spawned_employees: 0
+
+observed_host_capabilities:
+  assistant_host: Copilot SDK in VS Code
+  bounded_task_delegation: available
+  session_management_tools: available
+  employee_context_loading: not_connected
+  persistent_employee_resume: not_connected
+  separate_employee_memory_enforcement: not_connected
+
+observed_provider_status:
+  claude_code:
+    executable: installed
+    authentication: not_configured
+  codex_cli:
+    executable: installed
+    authentication: not_configured
+  opencode:
+    executable: installed
+    authentication: not_configured
+  bob_cli:
+    executable: unavailable
+  ollama:
+    executable: unavailable
+  api_credentials:
+    status: not_configured
+    values_stored: false
+
+limitations:
+  - Host task agents are bounded delegated tasks, not persistent employee processes.
+  - Session tools are not yet mapped to employee IDs, permissions, tasks, or memory.
+  - No live model call or employee spawn was performed during Phase 1.
+  - Do not claim independent employees are running until a real adapter is implemented and tested.

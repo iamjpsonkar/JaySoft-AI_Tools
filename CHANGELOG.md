@@ -2,6 +2,14 @@
 
 All notable changes to JSAT.
 
+## [Unreleased]
+
+### Added
+
+- Added `/jsat workspace`, a phased skill for building and validating a
+  persistent, file-based virtual-company workspace with an explicit approval
+  gate before agent runtime work.
+
 ## [0.4.27] — 2026-12-13
 
 ### Changed

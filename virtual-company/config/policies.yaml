@@ -1,0 +1,24 @@
+policy_status: design_only_until_runtime_enforcement_exists
+data:
+  fictional_identities_only: true
+  credentials_may_be_stored: false
+  minimize_personal_information: true
+  preserve_source_links: true
+records:
+  no_fabricated_work_or_communications: true
+  distinguish_claims_from_verified_evidence: true
+  preserve_decisions_and_audit_history: true
+  memory_updates_are_selective: true
+actions_requiring_founder_approval:
+  - external_communications
+  - hiring_or_termination
+  - compensation
+  - budgets_or_spending
+  - production_changes
+  - security_exceptions
+  - destructive_or_irreversible_changes
+  - organization_chart_changes
+runtime:
+  do_not_claim_agent_spawn_without_runtime_evidence: true
+  do_not_make_billable_model_calls_without_approval: true
+  do_not_treat_role_prompts_as_independent_agents: true

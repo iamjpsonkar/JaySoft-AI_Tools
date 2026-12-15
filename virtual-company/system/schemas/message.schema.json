@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Northstar internal message record",
+  "type": "object",
+  "required": ["message_id", "from", "to", "subject", "timestamp", "priority", "type", "status", "body"],
+  "properties": {
+    "message_id": {"type": "string", "pattern": "^MSG-[0-9]{4,}$"},
+    "from": {"type": "string"},
+    "to": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "subject": {"type": "string", "minLength": 1},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "priority": {"enum": ["low", "normal", "high", "urgent"]},
+    "type": {"enum": ["instruction", "task_request", "status_update", "meeting_request", "escalation", "announcement", "response"]},
+    "status": {"enum": ["unread", "read", "responded", "archived"]},
+    "body": {"type": "string"}
+  },
+  "additionalProperties": false
+}

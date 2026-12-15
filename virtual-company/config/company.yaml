@@ -1,0 +1,36 @@
+company_id: NORTHSTAR
+name: Northstar Systems
+fictional: true
+owner:
+  id: FOUNDER
+  title: Founder
+  principal_type: human
+roster:
+  source: config/employees.json
+  expected_employee_count: 30
+  initialized_on: "2026-12-13"
+  history_status: no_prior_activity_recorded
+phases:
+  current: 5
+  status: implemented_with_runtime_boundary
+  approved_by: Founder
+  runtime_status: adapter_not_configured
+departments:
+  - executive
+  - hr
+  - engineering
+  - devops
+  - qa
+  - product
+  - finance
+  - marketing
+task_statuses:
+  - CREATED
+  - ASSIGNED
+  - ACCEPTED
+  - IN_PROGRESS
+  - BLOCKED
+  - IN_REVIEW
+  - COMPLETED
+  - CANCELLED
+source_of_truth: local_files

@@ -847,6 +847,21 @@ Examples:
     → blast-radius + test-gaps on that file, then drive the affected behavior live
 ```
 
+### workspace
+Build a persistent, file-based virtual-company workspace from a requirements file. Starts with the company foundation and pauses for Founder approval before agent runtime work.
+```
+/jsat workspace [flags] <args>
+
+Flags:
+  --target <directory>    → workspace root (default: ./virtual-company)
+  --phase <1-5>           → request a phase explicitly (default: 1)
+  --dry-run               → inspect and report a plan only; write nothing
+  --continue              → resume from <target>/system/implementation-state.md
+
+Examples:
+(see /jsat <command> for usage)
+```
+
 ---
 
 ## Full Command List
@@ -906,6 +921,7 @@ Examples:
 | `trace` | Trace a call chain from a symbol through the codebase. Supports depth and direction. |
 | `upgrade-impact` | Assess the blast radius of bumping a dependency — which files import it, how critical those paths are, and whether the current version has known CVEs. |
 | `verify` | Prove a code change actually works by driving it end-to-end, prioritized by graph impact rather than blind manual testing. |
+| `workspace` | Build a persistent, file-based virtual-company workspace from a requirements file. Starts with the company foundation and pauses for Founder approval before agent runtime work. |
 
 Run `/jsat-help <command>` for flags and examples on any specific command.
 

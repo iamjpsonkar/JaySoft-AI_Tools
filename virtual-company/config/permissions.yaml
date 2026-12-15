@@ -1,0 +1,59 @@
+policy_status: design_only_until_runtime_enforcement_exists
+founder_id: FOUNDER
+principles:
+  - least_privilege
+  - manager_scope
+  - audit_changes
+  - preserve_history
+  - explicit_human_approval_for_reserved_actions
+roles:
+  founder:
+    access: company_wide
+    may_approve:
+      - strategy
+      - organization_changes
+      - hiring_and_termination
+      - compensation
+      - budgets_and_spending
+      - production_changes
+      - external_communications
+      - destructive_actions
+  ceo:
+    access: company_reports_and_department_status
+    may:
+      - propose_company_priorities
+      - request_department_reports
+      - delegate_approved_objectives
+    requires_founder_approval:
+      - reserved_actions
+  department_head:
+    access: department_records_and_approved_cross_department_work
+    may:
+      - propose_department_tasks
+      - review_department_deliverables
+      - escalate_blockers
+    requires_approval:
+      - hiring
+      - spending
+      - policy_changes
+      - external_commitments
+  manager:
+    access: direct_report_work_records
+    may:
+      - assign_approved_tasks
+      - request_progress
+      - review_submissions
+    may_not:
+      - fabricate_completion
+      - delete_audit_history
+  employee:
+    access: own_identity_goals_tasks_memory_and_authorized_shared_knowledge
+    may:
+      - update_own_task_progress
+      - submit_deliverables
+      - request_review
+      - report_blockers
+    may_not:
+      - change_reporting_lines
+      - access_unauthorized_personnel_or_financial_records
+      - delete_historical_decisions_or_audit_records
