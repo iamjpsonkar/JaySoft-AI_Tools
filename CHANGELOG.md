@@ -4,6 +4,8 @@ All notable changes to JSAT.
 
 ## [Unreleased]
 
+## [0.4.28] — 2026-12-15
+
 ### Added
 
 - Added `/jsat workspace`, a phased skill for building and validating a

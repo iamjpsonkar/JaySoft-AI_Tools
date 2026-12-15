@@ -23,6 +23,7 @@ test("the roster contains 30 uniquely identified employees", () => {
 test("the inspection CLI exposes status, list, show, departments, and hierarchy", () => {
   const run = (...args) => execFileSync(process.execPath, [cli, ...args], { encoding: "utf8" });
   assert.match(run("status"), /30 fictional employees/);
+  assert.match(run("status"), /Phase 1 complete; Phases 2-4 partial and Phase 5 not implemented yet/);
   assert.match(run("employees", "list"), /EMP-030/);
   assert.match(run("employee", "show", "EMP-008"), /Engineering Manager/);
   assert.match(run("departments", "list"), /Quality Assurance: 3 employees/);
@@ -57,6 +58,20 @@ test("tasks and messages are persisted as structured records without claiming ex
     "EMP-008",
   ], { encoding: "utf8" });
   assert.match(taskRun, /TASK-\d{4}.*CREATED.*EMP-009/);
+  const firstTaskId = taskRun.match(/TASK-\d{4}/)?.[0];
+  assert.ok(firstTaskId);
+  const secondTaskRun = execFileSync(process.execPath, [
+    cli,
+    "task",
+    "create",
+    "--title",
+    "Follow up on the backend review",
+    "--assignee",
+    "EMP-009",
+  ], { encoding: "utf8" });
+  const secondTaskId = secondTaskRun.match(/TASK-\d{4}/)?.[0];
+  assert.ok(secondTaskId);
+  assert.notEqual(firstTaskId, secondTaskId);
 
   const messageRun = execFileSync(process.execPath, [
     cli,
@@ -72,6 +87,30 @@ test("tasks and messages are persisted as structured records without claiming ex
 
   const messageList = execFileSync(process.execPath, [cli, "message", "list"], { encoding: "utf8" });
   assert.match(messageList, /Founder instruction/);
+});
+
+test("meeting proposals match the meeting schema and copy all meeting templates", () => {
+  const output = execFileSync(process.execPath, [
+    cli,
+    "meeting",
+    "schedule",
+    "Engineering review",
+  ], { encoding: "utf8" });
+  const meetingId = output.match(/MEETING-\d{4}/)?.[0];
+  assert.ok(meetingId);
+  const meetingDir = resolve(root, "shared/meetings", meetingId);
+  const meeting = JSON.parse(readFileSync(resolve(meetingDir, "MEETING.json"), "utf8"));
+  assert.equal(meeting.organizer_id, "FOUNDER");
+  assert.equal(meeting.status, "proposed");
+  assert.equal(meeting.title, "Engineering review");
+  assert.deepEqual(meeting.participants, []);
+  assert.equal(meeting.scheduled_at, null);
+  assert.equal(meeting.agenda_path, `shared/meetings/${meetingId}/AGENDA.md`);
+  assert.equal(meeting.minutes_path, `shared/meetings/${meetingId}/MINUTES.md`);
+  assert.equal(meeting.action_items_path, `shared/meetings/${meetingId}/ACTION_ITEMS.md`);
+  for (const file of ["AGENDA.md", "PARTICIPANTS.md", "TRANSCRIPT.md", "MINUTES.md", "ACTION_ITEMS.md"]) {
+    assert.ok(readFileSync(resolve(meetingDir, file), "utf8").length > 0);
+  }
 });
 
 test("employee spawn records an unavailable adapter and never claims a spawn", () => {
@@ -97,6 +136,7 @@ test("implementation status separates completed, pending, and not-started work",
   assert.match(status, /^## Done$/m);
   assert.match(status, /^## Pending$/m);
   assert.match(status, /^## Not started$/m);
+  assert.match(status, /Not implemented yet/);
   assert.match(status, /No employee has been spawned/);
   assert.match(status, /not yet runtime authorization enforcement/);
 });

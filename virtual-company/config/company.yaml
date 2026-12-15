@@ -12,9 +12,15 @@ roster:
   history_status: no_prior_activity_recorded
 phases:
   current: 5
-  status: implemented_with_runtime_boundary
+  status: partial
   approved_by: Founder
   runtime_status: adapter_not_configured
+  phase_status:
+    phase_1: complete
+    phase_2: pending
+    phase_3: pending
+    phase_4: pending
+    phase_5: not_started
 departments:
   - executive
   - hr

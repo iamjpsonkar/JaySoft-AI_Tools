@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { AgentManager } from "./system/agent-manager.mjs";
 import { nextId, readJsonFiles, writeJson } from "./system/collaboration.mjs";
 
@@ -60,6 +60,15 @@ function parseTaskArgs(args) {
   };
 }
 
+function nextTaskId() {
+  const taskIds = ["backlog", "active", "completed", "blocked"]
+    .flatMap((directory) => readJsonFiles(resolve(root, "tasks", directory)))
+    .map((task) => task.task_id)
+    .filter((taskId) => /^TASK-\d{4,}$/.test(taskId))
+    .map((taskId) => Number(taskId.slice("TASK-".length)));
+  return `TASK-${String(Math.max(0, ...taskIds) + 1).padStart(4, "0")}`;
+}
+
 function printEmployee(employee) {
   console.log(
     `${employee.id} | ${employee.name} | ${employee.title} | ` +
@@ -82,7 +91,8 @@ function renderReports(managerId, depth, visited) {
 if (command === "status") {
   console.log(`Company: ${roster.company_name}`);
   console.log(`Roster: ${employees.length} fictional employees`);
-  console.log("Phases: 1-5 implemented with a file-backed collaboration boundary");
+  console.log("Phase 1 complete; Phases 2-4 partial and Phase 5 not implemented yet");
+  console.log("See IMPLEMENTATION_STATUS.md for details");
   console.log("Employee runtime: not configured; no employees spawned");
 } else if (command === "employees" && subcommand === "list") {
   for (const employee of employees) printEmployee(employee);
@@ -131,7 +141,7 @@ if (command === "status") {
     if (!taskArgs.assigneeId) throw new Error("--assignee is required");
     requireEmployee(taskArgs.assigneeId);
     const backlog = resolve(root, "tasks/backlog");
-    const taskId = nextId(resolve(root, "tasks"), "TASK");
+    const taskId = nextTaskId();
     const timestamp = new Date().toISOString();
     const task = {
       task_id: taskId,
@@ -323,16 +333,24 @@ if (command === "status") {
   const meetingId = nextId(resolve(root, "shared/meetings"), "MEETING");
   const meetingDir = resolve(root, "shared/meetings", meetingId);
   mkdirSync(meetingDir, { recursive: true });
-  writeJson(resolve(meetingDir, "MEETING.json"), {
+  const meeting = {
     meeting_id: meetingId,
     title: args.slice(2).join(" ") || "Company meeting",
-    organizer: "FOUNDER",
+    organizer_id: "FOUNDER",
     participants: [],
-    scheduled_for: null,
-    status: "PROPOSED",
-  });
+    scheduled_at: null,
+    status: "proposed",
+    agenda_path: `shared/meetings/${meetingId}/AGENDA.md`,
+    minutes_path: `shared/meetings/${meetingId}/MINUTES.md`,
+    action_items_path: `shared/meetings/${meetingId}/ACTION_ITEMS.md`,
+  };
+  writeJson(resolve(meetingDir, "MEETING.json"), meeting);
+  for (const template of ["AGENDA.md", "PARTICIPANTS.md", "TRANSCRIPT.md", "MINUTES.md", "ACTION_ITEMS.md"]) {
+    const source = resolve(root, "shared/meetings/templates", template);
+    writeFileSync(resolve(meetingDir, template), readFileSync(source, "utf8"));
+  }
   appendAudit("MEETING_PROPOSED", { meeting_id: meetingId });
-  console.log(`${meetingId} | PROPOSED | no meeting occurred`);
+  console.log(`${meetingId} | ${meeting.status.toUpperCase()} | no meeting occurred`);
 } else if (command === "reports" && (subcommand === "daily" || subcommand === "weekly")) {
   const reportDir = resolve(root, "reports", subcommand);
   mkdirSync(reportDir, { recursive: true });

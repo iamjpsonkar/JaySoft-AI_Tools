@@ -1,8 +1,9 @@
 # Virtual Company Implementation Status
 
-This is a requirements-based status report derived from the full specification
-in the repository-root `temp.md`. It is a progress assessment, not a claim that
-the whole virtual-company system is operational.
+This is a requirements-based status report derived from the full user-provided
+specification, originally saved as repository-root `temp.md` and later removed
+at the user's request. It is a progress assessment, not a claim that the whole
+virtual-company system is operational.
 
 **Status meanings**
 
@@ -33,11 +34,13 @@ the whole virtual-company system is operational.
 ### File-backed record primitives
 
 - Tasks and messages can be recorded as local JSON files, and task records can
-  be listed.
+  be listed. Task IDs are allocated across all task-state folders.
 - Task status transitions and review commands exist. Completion requires
   manager review and recorded deliverables.
-- Meeting creation records a `PROPOSED` meeting; it does not claim that a
-  meeting happened.
+- Meeting creation writes a schema-shaped `proposed` record and copies the
+  five meeting templates. It does not claim that a meeting happened.
+- Basic memory substring search and empty daily/weekly report records are
+  exposed by the CLI; neither produces synthesized or evidence-backed results.
 - CEO requests and audit entries can be recorded without pretending an agent
   responded or an external action occurred.
 - A provider-agnostic runtime adapter interface, a not-configured adapter, and
@@ -47,31 +50,33 @@ the whole virtual-company system is operational.
 
 ### Phase 2 — Agent runtime and lifecycle
 
-- Connect a real host-supported runtime adapter for independent employee
+- **Not implemented yet:** connect a real host-supported runtime adapter for independent employee
   activation and stable session resumption. No adapter is currently configured.
-- Load authorized shared knowledge and pending inbox contents during
+- **Not implemented yet:** load authorized shared knowledge and pending inbox contents during
   activation; enforce permissions at read/write time rather than merely
   passing the permissions file path.
-- Implement durable per-employee memory updates, task acceptance, deliverable
+- **Not implemented yet:** implement durable per-employee memory updates, task acceptance, deliverable
   submission, blocker/clarification reporting, termination, and resume.
-- Add adapter integration tests for success, unavailable provider, errors,
+- **Not implemented yet:** add adapter integration tests for success, unavailable provider, errors,
   persisted run IDs, and safe recovery.
 
 ### Phase 3 — Collaboration
 
-- Deliver internal messages to recipient inboxes and support replies, status
+- **Not implemented yet:** deliver internal messages to recipient inboxes and support replies, status
   updates, channels, and escalations. Current message creation only records a
   message in the company message directory.
-- Complete task dependency/deadline/deliverable validation and manager
-  reporting/review behavior.
-- Build meeting scheduling, participants, agenda/minutes/action-item workflow,
-  and access checks. Current meeting command only creates a proposal record.
+- **Not implemented yet:** complete task dependency/deadline/deliverable validation and manager
+  reporting/review behavior. The CLI has no deliverable-submission command;
+  task completion needs manual deliverable references in the JSON record.
+- **Not implemented yet:** build actual meeting scheduling, participant
+  management, agenda/minutes/action-item completion, and access checks.
+  Current meeting command only creates a proposal and blank templates.
 
 ### Phase 4 — Executive operations
 
-- Turn CEO requests into actual, auditable departmental consultation and
+- **Not implemented yet:** turn CEO requests into actual, auditable departmental consultation and
   delegation after a runtime is configured.
-- Implement department-head consolidation, evidence-based company reports,
+- **Not implemented yet:** implement department-head consolidation, evidence-based company reports,
   and explicit approval state transitions for Founder-reserved decisions.
 - Until then, requests are stored only; they do not produce a CEO response.
 
@@ -79,13 +84,13 @@ the whole virtual-company system is operational.
 
 ### Phase 5 — Intelligence and optimization
 
-- Memory consolidation that summarizes and deduplicates history while
+- **Not implemented yet:** memory consolidation that summarizes and deduplicates history while
   preserving source links and preventing concurrent overwrites.
-- Broad, permission-aware retrieval across company and department knowledge.
+- **Not implemented yet:** broad, permission-aware retrieval across company and department knowledge.
   The current `memory search` command only does substring checks in a small
   set of company-level files.
-- Evidence-based performance evaluation and recurring/scheduled reporting.
-- Proactive task identification based on real company records.
+- **Not implemented yet:** evidence-based performance evaluation and recurring/scheduled reporting.
+- **Not implemented yet:** proactive task identification based on real company records.
 
 ## Current runtime boundary
 
@@ -98,7 +103,7 @@ policy declarations; they are not yet runtime authorization enforcement.
 
 Last recorded focused checks:
 
-- `node --test tests/company.test.mjs`: 8 passed.
+- `node --test tests/company.test.mjs`: 9 passed.
 - `node company.mjs validate`: passed for roster, required employee files,
   manager references, hierarchy cycle check, and required company files.
 
