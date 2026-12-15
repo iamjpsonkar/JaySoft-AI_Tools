@@ -103,6 +103,7 @@ export function validateCompany(root) {
 
   for (const path of [
     "README.md",
+    "IMPLEMENTATION_STATUS.md",
     "COMPANY.md",
     "ORGANIZATION.md",
     "COMPANY_MEMORY.md",

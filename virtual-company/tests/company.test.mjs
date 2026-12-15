@@ -92,6 +92,15 @@ test("department memories and employee workspaces are complete", () => {
   }
 });
 
+test("implementation status separates completed, pending, and not-started work", () => {
+  const status = readFileSync(resolve(root, "IMPLEMENTATION_STATUS.md"), "utf8");
+  assert.match(status, /^## Done$/m);
+  assert.match(status, /^## Pending$/m);
+  assert.match(status, /^## Not started$/m);
+  assert.match(status, /No employee has been spawned/);
+  assert.match(status, /not yet runtime authorization enforcement/);
+});
+
 test("task review rejects status-only completion without deliverables", () => {
   const created = execFileSync(process.execPath, [
     cli,

@@ -7,9 +7,10 @@ actions have occurred.
 
 ## Implementation status
 
-The initial 30-person organization, policies, employee records, message/task
-schemas, runtime boundary, file-backed collaboration workflows, executive
-delegation records, and evidence-oriented reporting interfaces are implemented.
+The Phase 1 organization foundation is complete. Some file-backed record
+commands are present, but most runtime, collaboration, and executive behavior
+is not yet operational. See [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md)
+for the requirement-by-requirement Done, Pending, and Not started assessment.
 
 The current host exposes bounded task delegation and session-management tools,
 but no company-bound employee runtime that loads per-employee permissions,
@@ -44,7 +45,8 @@ node --test tests/company.test.mjs
   tasks, knowledge, and operating-instruction files.
 - `COMPANY.md`, `ORGANIZATION.md`, `COMPANY_MEMORY.md`, and `config/` contain
   company-wide records and policy.
-- `system/implementation-state.md` records phase status and validation.
+- `IMPLEMENTATION_STATUS.md` tracks implementation against the full requirements.
+- `system/implementation-state.md` records environment capability and validation.
 
 The initial records are fictional. `MEMORY.md`, task queues, communications,
 reports, meetings, decisions, and audit logs begin with no historical activity.
@@ -53,9 +55,7 @@ occurred.
 
 ## Approval boundary
 
-The Founder explicitly approved implementation. Phase 1 records, the
-file-backed lifecycle boundary, collaboration records, executive orchestration
-requests, memory search/consolidation rules, and report interfaces are implemented.
-Policies describe intended permissions and are enforced where the read-only CLI
-validates structure, but a provider-specific runtime must implement execution
-permissions before employees can be genuinely activated.
+The Founder explicitly approved implementation work. Permission policy is
+documented but not enforced for runtime reads/writes. The provider adapter is
+not configured, and requests or records do not imply employee execution,
+message delivery, or real-world action.
