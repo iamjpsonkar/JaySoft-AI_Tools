@@ -21,6 +21,21 @@ If the target already exists, inspect its contents first; preserve existing
 files and ask before replacing or merging conflicting company data. Never
 delete or overwrite the target wholesale.
 
+SCOPE:
+- Native Read, Write, Edit, and Bash tools are sanctioned only for this command.
+- Native file and shell tools are limited to the approved --target directory.
+- Never inspect or copy host secrets or unrelated environment variables.
+- JSAT MCP tools may supplement graph/code analysis, but do not replace the
+  native file and shell operations required to build and test the workspace.
+
+Examples:
+  /jsat workspace --dry-run requirements.md
+    → Phase 0 only: plan, target tree, capability matrix; writes nothing
+  /jsat workspace --target ./acme requirements.md
+    → Phase 1 foundation into ./acme, then stop for Founder approval
+  /jsat workspace --continue --target ./acme
+    → resume from ./acme/system/implementation-state.md after approval
+
 ## Phase 0 — Read the spec and inspect the environment
 
 1. Read the entire requirements file, including later sections and deliverables;
@@ -31,6 +46,11 @@ delete or overwrite the target wholesale.
    constraints. Identify conflicts or missing decisions that materially affect
    the design. Ask concise questions when a safe implementation cannot be
    chosen from the spec; otherwise state reasonable assumptions.
+   Derive the roster, departments, reporting lines, and headcount from the
+   requirements file. A fixed 30-person roster is only a clearly labeled
+   fallback when the requirements specify no roster. Report conflicts between
+   a requested organization and that fallback; never silently override the
+   requirements with it.
 3. Inspect the current workspace, target path, existing files, available
    runtime/agent-spawning tools, and relevant LLM provider status. Use
    non-secret status/help checks only. Never print, copy, or request API keys,
@@ -58,18 +78,13 @@ directory, then explicitly approve runtime work.
 ### Organization and identities
 
 1. Create the company identity, departments, policies, and reporting hierarchy
-   from the specification. Start with exactly the requested 30 employees:
-   CEO, COO, Chief of Staff; HR Director, Recruitment Specialist, Employee
-   Relations Specialist; CTO, Engineering Manager, Senior Backend Engineer,
-   Backend Engineer, Frontend Engineer, AI/ML Engineer, Software Architect;
-   DevOps Manager, DevOps Engineer, Cloud Infrastructure Engineer, SRE;
-   QA Manager, QA Engineer, Security Engineer; CPO, Product Manager, UI/UX
-   Designer, Business Analyst; CFO, Finance Analyst, Operations Administrator;
-   CMO, Content Strategist, Growth Marketing Specialist.
-2. Assign each employee a distinct realistic fictional name and stable ID
-   `EMP-001` through `EMP-030`, in the order above. Keep the IDs stable in
-   every file, task, message, report, and CLI output. Do not invent real
-   personal data or prior work history.
+   exactly as derived from the specification. When no roster is specified,
+   use the 30-role template as a fallback and label it as such. Do not add,
+   remove, or replace roles because of the fallback.
+2. Assign each employee a distinct realistic fictional name and a deterministic
+   stable ID derived from the final roster. Keep IDs stable in every file,
+   task, message, report, and CLI output. Do not invent real personal data or
+   prior work history.
 3. Give every employee exactly one primary manager. The CEO reports to the
    Founder (a human role, not an employee ID); all other managers must resolve
    to an existing employee. Use the reporting relationships in the spec.
@@ -180,8 +195,10 @@ inspection CLI.
 Add focused tests for the CLI and organizational invariants. Before reporting
 Phase 1 complete, verify:
 
-1. Exactly 30 employee records exist; all IDs are unique and cover
-   `EMP-001`–`EMP-030`.
+1. Every employee record matches the approved requirements-derived roster.
+   All IDs are unique, cover the complete roster, and do not silently add or
+   omit identities. A fallback 30-person roster is permitted only when the
+   requirements gave no roster.
 2. Every employee has all seven required files and all required personal
    subdirectories; none is an empty placeholder.
 3. Every non-CEO manager ID resolves, every employee has one primary manager,
@@ -191,7 +208,9 @@ Phase 1 complete, verify:
 5. YAML/JSON parses, the CLI commands return the expected records, and focused
    tests pass. Report any unavailable test or runtime dependency explicitly.
 6. No historical activity, agent run, decision, message delivery, or task
-   completion has been fabricated.
+   completion has been fabricated. Verify that every task, message, decision,
+   or run record is linked to a real actor and an activity-history entry;
+   empty folders are not sufficient proof.
 
 Write `system/implementation-state.md` with the source spec, target, completed
 Phase 1 items, validation results, runtime capability matrix, assumptions, and
@@ -226,6 +245,16 @@ shared knowledge, permissions, and inbox on every activation; never rely on
 conversation history alone. Persist run/session IDs, task transitions, and
 artifacts so work can be resumed from disk.
 
+Pass a runtime adapter only the explicitly allow-listed environment variables
+configured in `agent-runtime.yaml`. Never inherit the host's unrelated
+environment variables or secrets. Add a probe test proving excluded variables
+are absent.
+
+At the end of Phase 2, run an end-to-end cross-phase test with real records:
+create or reuse an actor, create a task and readable message body, deliver the
+task and message, assemble the actor context, and verify both remain readable
+under the permissions model with linked audit history.
+
 Use an actual host-supported agent-spawning or persistent-session capability.
 Keep each employee activation separate and auditable. If none is available,
 implement and test a clear adapter interface with an unavailable/not-configured
@@ -242,6 +271,21 @@ decisions, and action items. Validate sender, recipient, manager authority,
 task state transitions, and unique IDs. Treat employee-generated completion
 claims as submissions for manager review, not verified facts. Never send
 external communications unless the Founder explicitly requests that action.
+
+Use an all-or-nothing write rule for operations that create more than one
+record. Validate every actor, owner, decision, meeting, task, and message
+before writing; use one transaction or transaction-equivalent rollback and
+idempotency keys. A failure must restore every prior record and a retry must
+not duplicate decisions or tasks.
+
+Even before the complete Phase 4 policy exists, refuse task assignment or
+completion tagged strategic, financial, hiring, security, destructive, or
+external unless a valid Founder approval record exists. Record the denial in
+the audit history and create no partial task or assignment.
+
+Rerun the cross-phase test after task delivery: assign a task to an employee
+and verify the assignment appears in that employee's context with the readable
+message body and permitted inbox entry.
 
 ### Phase 4 — Executive operations
 

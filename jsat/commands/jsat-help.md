@@ -859,7 +859,12 @@ Flags:
   --continue              → resume from <target>/system/implementation-state.md
 
 Examples:
-(see /jsat <command> for usage)
+  /jsat workspace --dry-run requirements.md
+    → Phase 0 only: plan, target tree, capability matrix; writes nothing
+  /jsat workspace --target ./acme requirements.md
+    → Phase 1 foundation into ./acme, then stop for Founder approval
+  /jsat workspace --continue --target ./acme
+    → resume from ./acme/system/implementation-state.md after approval
 ```
 
 ---

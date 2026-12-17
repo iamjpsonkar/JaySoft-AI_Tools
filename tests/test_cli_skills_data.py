@@ -22,6 +22,31 @@ PKG_COMMANDS_DIR = Path(__file__).resolve().parent.parent / "jsat" / "commands"
 
 
 @pytest.mark.ci
+def test_workspace_command_covers_repo_issue_safety_gaps():
+    workspace = (PKG_COMMANDS_DIR / "jsat-workspace.md").read_text(encoding="utf-8")
+    assert "SCOPE:" in workspace
+    assert "limited to the approved --target directory" in workspace
+    assert "/jsat workspace --dry-run requirements.md" in workspace
+    assert "/jsat workspace --target ./acme requirements.md" in workspace
+    assert "/jsat workspace --continue --target ./acme" in workspace
+    assert "derive the roster" in workspace.lower()
+    assert "all-or-nothing write rule" in workspace.lower()
+    assert "allow-listed environment variables" in workspace
+    assert "refuse task assignment or\ncompletion tagged" in workspace.lower()
+    assert "cross-phase test" in workspace.lower()
+    assert "empty folders are not sufficient proof" in workspace.lower()
+
+
+@pytest.mark.ci
+def test_dispatcher_documents_workspace_scope_and_learning_fallback(tmp_path):
+    out_dir = tmp_path / "commands"
+    _write_jsat_dispatcher("local", commands_dir=out_dir)
+    content = (out_dir / "jsat.md").read_text(encoding="utf-8")
+    assert "workspace (native file/shell tools limited to --target)" in content
+    assert "jsat__* tools are unavailable" in content
+
+
+@pytest.mark.ci
 def test_extract_flags_examples_ignores_markdown_dividers():
     body = "\n".join([
         "Some intro text.",

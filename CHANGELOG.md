@@ -4,6 +4,13 @@ All notable changes to JSAT.
 
 ## [Unreleased]
 
+### Fixed
+
+- Added requirements-derived workspace roster handling, scoped native
+  workspace file/shell access, explicit cross-phase verification, approval
+  gates in the collaboration phase, runtime environment allow-lists, and
+  all-or-nothing multi-record writes.
+
 ## [0.4.28] — 2026-12-15
 
 ### Added
